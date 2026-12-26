@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Restaurant recipe and menu costing preview SAMPLE">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22331c"/><stop offset=".6" stop-color="#31491f"/><stop offset="1" stop-color="#5a6d2a"/>
+    </linearGradient>
+    <radialGradient id="plate" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff8e8"/><stop offset=".38" stop-color="#eadfc4"/>
+      <stop offset=".55" stop-color="#fffdf6"/><stop offset=".78" stop-color="#d9c99e"/><stop offset="1" stop-color="#b8a678"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="1180" cy="660" r="300" fill="none" stroke="#f6c945" stroke-opacity=".22" stroke-width="70"/>
+  <circle cx="60" cy="40" r="170" fill="none" stroke="#e8a90c" stroke-opacity=".16" stroke-width="46"/>
+  <!-- plate -->
+  <circle cx="950" cy="330" r="215" fill="url(#plate)"/>
+  <circle cx="950" cy="330" r="128" fill="#fff8e8"/>
+  <text x="950" y="318" text-anchor="middle" font-family="Segoe UI,Tahoma,sans-serif" font-size="30" fill="#68705c">Food Cost</text>
+  <text x="950" y="382" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-weight="bold" fill="#31491f">34.2%</text>
+  <text x="950" y="424" text-anchor="middle" font-family="Segoe UI,Tahoma,sans-serif" font-size="24" fill="#9a6a00">SAMPLE</text>
+  <!-- menu engineering chips -->
+  <g font-family="Segoe UI,Tahoma,sans-serif" font-size="27" font-weight="bold">
+    <rect x="800" y="575" width="150" height="56" rx="28" fill="#e8a90c"/><text x="875" y="612" text-anchor="middle" fill="#2b2103">★ Stars</text>
+    <rect x="965" y="575" width="215" height="56" rx="28" fill="#49662f"/><text x="1072" y="612" text-anchor="middle" fill="#fff8e8">Plowhorses</text>
+    <rect x="800" y="645" width="165" height="56" rx="28" fill="#315f8f"/><text x="882" y="682" text-anchor="middle" fill="#fff8e8">Puzzles</text>
+    <rect x="980" y="645" width="140" height="56" rx="28" fill="#b3402a"/><text x="1050" y="682" text-anchor="middle" fill="#fff8e8">Dogs</text>
+  </g>
+  <!-- title block (RTL Arabic) -->
+  <text x="690" y="150" text-anchor="end" font-family="Segoe UI,Tahoma,sans-serif" font-size="30" font-weight="bold" fill="#f6c945">بيانات تجريبية SAMPLE ●</text>
+  <text x="690" y="245" text-anchor="end" font-family="Georgia,serif" font-size="82" font-weight="bold" fill="#fff8e8">تكلفة الوصفة</text>
+  <text x="690" y="345" text-anchor="end" font-family="Georgia,serif" font-size="82" font-weight="bold" fill="#f6c945">وهندسة القائمة</text>
+  <text x="690" y="412" text-anchor="end" font-family="Segoe UI,Tahoma,sans-serif" font-size="31" fill="#f3ead2">مكونات وهالك ← تكلفة طبق ← هامش وتصنيف</text>
+  <text x="690" y="462" text-anchor="end" font-family="Segoe UI,Tahoma,sans-serif" font-size="27" fill="#d9c99e">Recipe BOM • Food-Cost % • Price Scenarios • Excel</text>
+  <!-- KPI bars -->
+  <g font-family="Segoe UI,Tahoma,sans-serif" font-size="24" fill="#fff8e8">
+    <text x="690" y="530" text-anchor="end">برجر لحم كلاسيك</text>
+    <rect x="330" y="505" width="180" height="26" rx="13" fill="#22331c" fill-opacity=".45"/>
+    <rect x="330" y="505" width="148" height="26" rx="13" fill="#e8a90c"/>
+    <text x="690" y="582" text-anchor="end">دجاج مقرمش</text>
+    <rect x="330" y="557" width="180" height="26" rx="13" fill="#22331c" fill-opacity=".45"/>
+    <rect x="330" y="557" width="108" height="26" rx="13" fill="#8fae5d"/>
+    <text x="690" y="634" text-anchor="end">بطاطس بالجبن</text>
+    <rect x="330" y="609" width="180" height="26" rx="13" fill="#22331c" fill-opacity=".45"/>
+    <rect x="330" y="609" width="144" height="26" rx="13" fill="#49662f"/>
+  </g>
+  <text x="690" y="692" text-anchor="end" font-family="Segoe UI,Tahoma,sans-serif" font-size="25" fill="#f3ead2">Ahmed Ezzat Ahmed — Cairo &amp; Remote</text>
+</svg>
