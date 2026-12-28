@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Build restaurant-recipe-menu-costing.xlsx — v2 (2026-12-27), 10 Arabic RTL sheets, SAMPLE data.
+"""Build restaurant-recipe-menu-costing.xlsx — v3 (2026-12-28), Arabic RTL sheets, SAMPLE data.
 
-Yellow cells = inputs you may edit. Blue cells = live formulas (do not type over).
+Home sheet first, guide last. Yellow cells = inputs you may edit.
+Blue cells = live formulas (do not type over).
 Dish cost = SUM of BOM line costs / portions. Line cost uses waste gross-up:
-gross qty = net qty / (1 - waste%). Classification = median popularity x median margin.
+gross qty = net qty / (1 - waste%). Menu engineering is per category:
+popularity hurdle = 70% x (100 / dishes in category) as menu-mix % inside the
+category; margin line = sales-weighted average margin inside the category.
+Theoretical period cost excludes packaging; labour is not included anywhere.
 """
 from pathlib import Path
 from openpyxl import Workbook
@@ -60,7 +64,7 @@ LINES = [
     ("L37","R08","I05",0.02,2),("L38","R08","I07",0.015,10),
     ("L39","R09","I11",0.5,3),("L40","R09","I15",0.2,3),("L41","R09","I09",0.1,12),
 ]
-# v2 SAMPLE additions (fictional): sub-recipe, combos, channels, margin snapshots
+# SAMPLE additions (fictional): sub-recipe, combos, channels, margin snapshots
 SUBRECIPES = [("R09", "صوص خاص محضر — وصفة فرعية SAMPLE", 10)]
 COMBOS = [("C01", "كومبو برجر وبطاطس SAMPLE", 289, 120),
           ("C02", "كومبو دجاج عائلي SAMPLE", 599, 45)]
@@ -77,6 +81,22 @@ SNAPSHOTS = [
     ("2026-12-20","R06","بطاطس بالجبن",95,36.07,58.93,38.0),
     ("2026-12-20","R07","براوني شوكولاتة",85,27.28,57.72,32.1),
     ("2026-12-20","R08","شكشوكة بالجبن",75,29.17,45.83,38.9),
+]
+
+# v3 SAMPLE period: theoretical 127,994.89 on revenue 373,875; actual is
+# theoretical + about 4% of revenue; waste log explains 11,700 of the gap.
+PERIOD = ("فترة SAMPLE اربعة اسابيع", 28500, 148000, 33550.11, 373875)
+WASTE_LOG = [
+    ("W01", "2026-12-22", "هالك تالف", 6200, "شيف SAMPLE", "خضار ودجاج تالف مسجل SAMPLE"),
+    ("W02", "2026-12-24", "تحضير زائد", 3100, "مطبخ SAMPLE", "تحضير اكثر من الطلب SAMPLE"),
+    ("W03", "2026-12-26", "وجبات موظفين وضيافة", 2400, "ادارة SAMPLE", "وجبات مسجلة SAMPLE"),
+]
+WASTE_REASONS = ["هالك تالف", "تحضير زائد", "وجبات موظفين وضيافة",
+                 "مرتجع غير مسجل", "استلام ناقص", "اخرى"]
+YIELD_TESTS = [
+    ("Y01", "2026-12-21", "I01", 10, 8.2, "شيف SAMPLE"),
+    ("Y02", "2026-12-23", "I04", 20, 17.6, "مطبخ SAMPLE"),
+    ("Y03", "2026-12-25", "I16", 5, 4.25, "شيف SAMPLE"),
 ]
 
 OLIVE = "22331C"; OLIVE2 = "49662F"; SAFFRON = "E8A90C"; CREAM = "FFF8E8"
@@ -112,7 +132,7 @@ def setup(ws, title, subtitle, widths, landscape=True):
     c.fill = TITLE_FILL; c.alignment = Alignment(horizontal="center", vertical="center")
     ws.row_dimensions[1].height = 32
     ws.merge_cells(f"A2:{last}2")
-    c = ws["A2"]; c.value = subtitle + " | v2 — 2026-12-27"
+    c = ws["A2"]; c.value = subtitle + " | v3 — 2026-12-28"
     c.font = Font(name="Calibri", size=11, bold=True, color=OLIVE)
     c.fill = ACCENT_FILL; c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     ws.row_dimensions[2].height = 26
@@ -143,14 +163,15 @@ def put(ws, row, col, value, fill=None, fmt=None, bold=False, align="center"):
 
 REC = "'الوصفات'"; ING = "'المكونات'"; BOM = "'بنود الوصفة'"; SCN = "'سيناريوهات الأسعار'"
 SUB = "'وصفات فرعية'"; CMB = "'الكومبو والقنوات'"; SNP = "'لقطات الهامش'"
+PER = "'النظري والفعلي'"; WST = "'سجل الهالك'"; YLD = "'اختبارات العائد'"
 R_FIRST, R_LAST = 5, 24          # recipes incl. spare rows
 I_FIRST, I_LAST = 5, 36          # ingredients incl. spare rows
 B_FIRST, B_LAST = 5, 72          # BOM lines incl. spare rows
 
 # ---------------------------------------------------------------- 1 dashboard
-ws = wb.active; ws.title = "لوحة المؤشرات"
-setup(ws, "لوحة المؤشرات — تكلفة الوصفات وهندسة القائمة (SAMPLE)",
-      "كل رقم هنا معادلة حية من شيتات المكونات والوصفات وبنود الوصفة",
+ws = wb.active; ws.title = "الرئيسية"
+setup(ws, "الرئيسية — تكلفة الوصفات وهندسة القائمة (SAMPLE)",
+      "ابدأ من هنا: كل رقم معادلة حية، وروابط الشيتات اسفل اللوحة، والدليل اخر شيت",
       [34, 22, 34, 22, 30])
 kpis = [
     ("عدد الأطباق", f"=COUNTA({REC}!A{R_FIRST}:A{R_LAST})", MONEY0),
@@ -159,8 +180,10 @@ kpis = [
     ("تكلفة مكونات الفترة (ج.م)", f"=SUM({REC}!M{R_FIRST}:M{R_LAST})", MONEY),
     ("هامش بعد المكونات (ج.م)", f"=SUM({REC}!N{R_FIRST}:N{R_LAST})", MONEY),
     ("تكلفة طعام مرجحة", f"=IF(SUM({REC}!L{R_FIRST}:L{R_LAST})=0,\"\",SUM({REC}!M{R_FIRST}:M{R_LAST})/SUM({REC}!L{R_FIRST}:L{R_LAST}))", PCT),
-    ("وسيط الشعبية (وحدة)", f"=MEDIAN({REC}!E{R_FIRST}:E{R_LAST})", MONEY0),
-    ("وسيط هامش الطبق (ج.م)", f"=MEDIAN({REC}!J{R_FIRST}:J{R_LAST})", MONEY),
+    ("اطباق فئات صغيرة الحكم ضعيف", f"=COUNTIF({REC}!W{R_FIRST}:W{R_LAST},\"<3\")", MONEY0),
+    ("فرق فعلي − نظري (ج.م)", f"={PER}!B17", MONEY),
+    ("غير مفسر من الفرق (ج.م)", f"={PER}!B20", MONEY),
+    ("اختبارات عائد مسجلة", f"=COUNTA({YLD}!A5:A20)", MONEY0),
     ("⭐ نجوم", f"=COUNTIF({REC}!O{R_FIRST}:O{R_LAST},\"*نجم*\")", MONEY0),
     ("🐎 خيول شغل", f"=COUNTIF({REC}!O{R_FIRST}:O{R_LAST},\"*حصان*\")", MONEY0),
     ("🧩 ألغاز", f"=COUNTIF({REC}!O{R_FIRST}:O{R_LAST},\"*لغز*\")", MONEY0),
@@ -173,8 +196,9 @@ kpis = [
     ("كومبو / قنوات / لقطات", f"=COUNTA({CMB}!A5:A12)&\" / \"&COUNTA({CMB}!A40:A47)&\" / \"&COUNTA({SNP}!A5:A28)", None),
 ]
 header_row(ws, 4, ["المؤشر", "القيمة", "المؤشر", "القيمة", "ملحوظة"])
-notes = ["الهامش بعد المكونات فقط —", "بدون أجور وإيجار وطاقة.", "",
-         "التصنيف: وسيط الشعبية ×", "وسيط هامش الطبق.", "",
+notes = ["الهامش بعد المكونات فقط —", "بدون اجور وايجار وطاقة.", "",
+         "التصنيف داخل كل فئة:", "حد شعبية وخط هامش مرجح.", "",
+         "النظري بلا تغليف، والفعلي", "من المخزون والمشتريات.", "",
          "عدل الأصفر في الشيتات", "التالية وستتحدث اللوحة.", "",
          "راجع شيت الفحوصات قبل", "اعتماد أي رقم.", "", "", ""]
 for i in range(0, len(kpis), 2):
@@ -188,7 +212,7 @@ for i in range(0, len(kpis), 2):
 chart = BarChart(); chart.type = "col"; chart.style = 10
 chart.title = "نسبة تكلفة الطعام لكل طبق"; chart.y_axis.number_format = '0%'
 chart.height, chart.width = 8.5, 17
-data = Reference(wb["لوحة المؤشرات"], min_col=2, min_row=4, max_row=5)  # placeholder replaced below
+data = None  # chart data is added after recipes sheet exists (see end)
 ws2_ref = None
 # chart data is added after recipes sheet exists (see end)
 
@@ -211,19 +235,21 @@ ws.add_data_validation(dv); dv.add(f"E{I_FIRST}:E{I_LAST}")
 # ---------------------------------------------------------------- 3 recipes
 ws = wb.create_sheet("الوصفات")
 setup(ws, "الوصفات: تكلفة الطبق والهامش والتصنيف (SAMPLE)",
-      "تكلفة الدفعة = مجموع بنود الوصفة • تكلفة الطبق = الدفعة ÷ الحصص الناتجة • التصنيف بوسيط الشعبية والهامش",
-      [10, 26, 14, 13, 13, 11, 15, 14, 13, 13, 11, 15, 16, 15, 16, 13, 13, 13, 14, 15, 15, 12])
+      "التصنيف داخل كل فئة: حد شعبية 70% من الحصة المتساوية وخط هامش مرجح بالمبيعات — الاجور غير داخلة",
+      [10, 26, 14, 13, 13, 11, 15, 14, 13, 13, 11, 15, 16, 15, 16, 13, 13, 13, 14, 15, 15, 12,
+       13, 14, 13, 13, 16, 16])
 header_row(ws, 4, ["الكود", "الطبق", "الفئة", "سعر البيع", "وحدات مباعة", "حصص ناتجة",
                    "تكلفة الدفعة", "تكلفة الطبق", "تكلفة طعام %", "هامش الطبق", "هامش %",
                    "إيراد الفترة", "مكونات الفترة", "ربح الفترة", "التصنيف", "فحص حصص", "|فحص|",
-                   "تغليف للطبق", "تكلفة شاملة", "هامش بعد التغليف", "تغليف الفترة", "فحص تغليف"])
+                   "تغليف للطبق", "تكلفة شاملة", "هامش بعد التغليف", "تغليف الفترة", "فحص تغليف",
+                   "اطباق الفئة", "مبيعات الفئة", "حصة الفئة", "حد الشعبية",
+                   "خط الهامش المرجح", "فئة صغيرة؟"])
 for idx in range(R_FIRST, R_LAST + 1):
     seed = RECIPES[idx - R_FIRST] if idx - R_FIRST < len(RECIPES) else (None,) * 7
     for col, val in enumerate(seed[:6], 1):
         fmt = MONEY if col == 4 else (MONEY0 if col in (5, 6) else None)
         put(ws, idx, col, val, fill=YELLOW, fmt=fmt, align="right" if col in (2, 3) else "center")
     put(ws, idx, 18, seed[6], fill=YELLOW, fmt=MONEY)
-    med_s = f"MEDIAN($E${R_FIRST}:$E${R_LAST})"; med_m = f"MEDIAN($J${R_FIRST}:$J${R_LAST})"
     formulas = {
         7:  (f'=IF($A{idx}="","",SUMIFS({BOM}!$K${B_FIRST}:$K${B_LAST},{BOM}!$B${B_FIRST}:$B${B_LAST},$A{idx}))', MONEY),
         8:  (f'=IF($A{idx}="","",IF($F{idx}<=0,"",$G{idx}/$F{idx}))', MONEY),
@@ -233,8 +259,15 @@ for idx in range(R_FIRST, R_LAST + 1):
         12: (f'=IF($A{idx}="","",$D{idx}*$E{idx})', MONEY),
         13: (f'=IF($A{idx}="","",$H{idx}*$E{idx})', MONEY),
         14: (f'=IF($A{idx}="","",$J{idx}*$E{idx})', MONEY),
-        15: (f'=IF($A{idx}="","",IF(AND($E{idx}>={med_s},$J{idx}>={med_m}),"⭐ نجم",'
-             f'IF($E{idx}>={med_s},"🐎 حصان شغل",IF($J{idx}>={med_m},"🧩 لغز","🐕 كلب"))))', None),
+        15: (f'=IF($A{idx}="","",IF(AND($Y{idx}>=$Z{idx},$J{idx}>=$AA{idx}),"⭐ نجم",'
+             f'IF($Y{idx}>=$Z{idx},"🐎 حصان شغل",IF($J{idx}>=$AA{idx},"🧩 لغز","🐕 كلب"))))', None),
+        23: (f'=IF($A{idx}="","",COUNTIF($C${R_FIRST}:$C${R_LAST},$C{idx}))', MONEY0),
+        24: (f'=IF($A{idx}="","",SUMIF($C${R_FIRST}:$C${R_LAST},$C{idx},$E${R_FIRST}:$E${R_LAST}))', MONEY0),
+        25: (f'=IF($A{idx}="","",IF($X{idx}=0,0,$E{idx}/$X{idx}))', PCT),
+        26: (f'=IF($A{idx}="","",0.7/$W{idx})', PCT),
+        27: (f'=IF($A{idx}="","",IF($X{idx}>0,SUMIF($C${R_FIRST}:$C${R_LAST},$C{idx},$N${R_FIRST}:$N${R_LAST})/$X{idx},'
+             f'AVERAGEIF($C${R_FIRST}:$C${R_LAST},$C{idx},$J${R_FIRST}:$J${R_LAST})))', MONEY),
+        28: (f'=IF($A{idx}="","",IF($W{idx}<3,"نعم حكم ضعيف","لا"))', None),
         16: (f'=IF($A{idx}="","",$H{idx}*$F{idx}-$G{idx})', '0.0000'),
         17: (f'=IF($A{idx}="","",ABS($P{idx}))', '0.0000'),
         19: (f'=IF($A{idx}="","",$H{idx}+$R{idx})', MONEY),
@@ -306,22 +339,31 @@ for idx in range(5, 17):
 
 # ---------------------------------------------------------------- 6 menu engineering
 ws = wb.create_sheet("هندسة القائمة")
-setup(ws, "هندسة القائمة: نجوم / خيول شغل / ألغاز / كلاب (SAMPLE)",
-      "الشعبية والهامش يقارنان بوسيط القائمة — التوصية بداية نقاش لا قرار تلقائي",
-      [10, 26, 15, 15, 14, 16, 58])
-header_row(ws, 4, ["الكود", "الطبق", "وحدات مباعة", "هامش الطبق", "تكلفة طعام %", "التصنيف", "التوصية العملية"])
+setup(ws, "هندسة القائمة: نجوم / خيول شغل / الغاز / كلاب (SAMPLE)",
+      "داخل كل فئة: حد شعبية 70% من الحصة المتساوية وخط هامش مرجح — فترة 4 الى 12 اسبوعا، والاجور غير داخلة",
+      [10, 26, 14, 13, 13, 13, 14, 16, 13, 16, 12, 16, 52])
+header_row(ws, 4, ["الكود", "الطبق", "الفئة", "وحدات مباعة", "حصة الفئة", "حد الشعبية",
+                   "هامش الطبق", "خط الهامش المرجح", "تكلفة طعام %", "التصنيف",
+                   "اطباق الفئة", "فئة صغيرة؟", "الاجراء"])
 for n, idx in enumerate(range(R_FIRST, R_LAST + 1)):
     r = idx
     put(ws, r, 1, f'=IF({REC}!$A{idx}="","",{REC}!$A{idx})', fill=BLUE)
     put(ws, r, 2, f'=IF($A{r}="","",{REC}!$B{idx})', fill=BLUE, align="right", bold=True)
-    put(ws, r, 3, f'=IF($A{r}="","",{REC}!$E{idx})', fill=BLUE, fmt=MONEY0)
-    put(ws, r, 4, f'=IF($A{r}="","",{REC}!$J{idx})', fill=BLUE, fmt=MONEY)
-    put(ws, r, 5, f'=IF($A{r}="","",{REC}!$I{idx})', fill=BLUE, fmt=PCT)
-    put(ws, r, 6, f'=IF($A{r}="","",{REC}!$O{idx})', fill=BLUE, bold=True)
-    put(ws, r, 7, f'=IF($A{r}="","",IF(ISNUMBER(SEARCH("نجم",$F{r})),"حافظ على الجودة وأبرزه في القائمة",'
-                  f'IF(ISNUMBER(SEARCH("حصان",$F{r})),"راجع الهالك وحجم الحصة أو ارفع السعر بحذر",'
-                  f'IF(ISNUMBER(SEARCH("لغز",$F{r})),"روج له وصوره وجرب موضعًا أوضح في القائمة",'
-                  f'"أعد تصميمه أو احذفه وحرر مساحة القائمة"))))', fill=BLUE, align="right")
+    put(ws, r, 3, f'=IF($A{r}="","",{REC}!$C{idx})', fill=BLUE, align="right")
+    put(ws, r, 4, f'=IF($A{r}="","",{REC}!$E{idx})', fill=BLUE, fmt=MONEY0)
+    put(ws, r, 5, f'=IF($A{r}="","",{REC}!$Y{idx})', fill=BLUE, fmt=PCT)
+    put(ws, r, 6, f'=IF($A{r}="","",{REC}!$Z{idx})', fill=BLUE, fmt=PCT)
+    put(ws, r, 7, f'=IF($A{r}="","",{REC}!$J{idx})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 8, f'=IF($A{r}="","",{REC}!$AA{idx})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 9, f'=IF($A{r}="","",{REC}!$I{idx})', fill=BLUE, fmt=PCT)
+    put(ws, r, 10, f'=IF($A{r}="","",{REC}!$O{idx})', fill=BLUE, bold=True)
+    put(ws, r, 11, f'=IF($A{r}="","",{REC}!$W{idx})', fill=BLUE, fmt=MONEY0)
+    put(ws, r, 12, f'=IF($A{r}="","",{REC}!$AB{idx})', fill=BLUE)
+    put(ws, r, 13, f'=IF($A{r}="","",IF(ISNUMBER(SEARCH("نجم",$J{r})),"نجم احميه",'
+                  f'IF(ISNUMBER(SEARCH("حصان",$J{r})),"حصان شغل ارفع هامش بحذر",'
+                  f'IF(ISNUMBER(SEARCH("لغز",$J{r})),"لغز زود ظهوره",'
+                  f'"كلب اصلح او احذف")))&IF($K{r}<3," — فئة صغيرة الحكم ضعيف",""))',
+        fill=BLUE, align="right")
 
 # ---------------------------------------------------------------- 7 scenarios
 ws = wb.create_sheet("سيناريوهات الأسعار")
@@ -434,9 +476,90 @@ for n, idx in enumerate(range(5, 29)):
     put(ws, idx, 11, f'=IF($B{idx}="","",$J{idx}-$F{idx})', fill=BLUE, fmt=MONEY)
     put(ws, idx, 12, f'=IF($B{idx}="","",ABS(($D{idx}-$E{idx})-$F{idx}))', fill=BLUE, fmt='0.0000')
 
-# ---------------------------------------------------------------- 10 checks
-ws = wb.create_sheet("الفحوصات والتعليمات")
-setup(ws, "فحوصات صفر-فرق والتعليمات (SAMPLE)",
+# ---------------------------------------------------------------- 10 period
+ws = wb.create_sheet("النظري والفعلي")
+setup(ws, "النظري مقابل الفعلي في الفترة (SAMPLE)",
+      "النظري مكونات بلا تغليف — الفعلي اول + مشتريات − اخر — الفرق يفسر بسجل الهالك",
+      [34, 22, 58], landscape=False)
+header_row(ws, 4, ["البند", "القيمة", "ملحوظة"])
+period_rows = [
+    ("اسم الفترة", PERIOD[0], YELLOW, None, "اسم يصف الفترة ومدتها"),
+    ("مخزون اول الفترة (ج.م)", PERIOD[1], YELLOW, MONEY, "جرد فعلي بسعر التكلفة"),
+    ("مشتريات الفترة (ج.م)", PERIOD[2], YELLOW, MONEY, "مشتريات مكونات الفترة"),
+    ("مخزون اخر الفترة (ج.م)", PERIOD[3], YELLOW, MONEY, "جرد فعلي بسعر التكلفة"),
+    ("ايراد الفترة المدخل (ج.م)", PERIOD[4], YELLOW, MONEY, "صفر يعني استخدام ايراد الاطباق"),
+    ("ايراد الاطباق سعر × مباع (ج.م)", f"=SUM({REC}!L{R_FIRST}:L{R_LAST})", BLUE, MONEY, "من شيت الوصفات"),
+    ("ايراد الفترة المستخدم (ج.م)", "=IF($B9>0,$B9,$B10)", BLUE, MONEY, "اساس كل النسب"),
+    ("اساس الايراد", '=IF($B9>0,"ايراد مدخل للفترة","ايراد الاطباق لان ايراد الفترة صفر")', BLUE, None, "صريح حتى لا تختلط النسب"),
+    ("نظري من الوصفات (ج.م)", f"=SUM({REC}!M{R_FIRST}:M{R_LAST})", BLUE, MONEY, "مكونات فقط بلا تغليف وبلا اجور"),
+    ("نظري % من الايراد", '=IF($B11=0,"",$B13/$B11)', BLUE, PCT, ""),
+    ("فعلي اول + مشتريات − اخر (ج.م)", "=$B6+$B7-$B8", BLUE, MONEY, ""),
+    ("فعلي % من الايراد", '=IF($B11=0,"",$B15/$B11)', BLUE, PCT, ""),
+    ("الفرق فعلي − نظري (ج.م)", "=$B15-$B13", BLUE, MONEY, "موجب يعني استهلاكا فعليا اعلى من الوصفات"),
+    ("الفرق نقاط مئوية", '=IF($B11=0,"",$B16-$B14)', BLUE, PCT, ""),
+    ("مفسر بسجل الهالك (ج.م)", f"=SUM({WST}!D5:D28)", BLUE, MONEY, "من شيت سجل الهالك"),
+    ("غير مفسر (ج.م)", "=$B17-$B19", BLUE, MONEY, "يحتاج تحقيقا هادئا لا اتهاما"),
+    ("فحص صفر فرق", "=$B17-$B19-$B20", BLUE, '0.0000', "فرق − مفسر − غير مفسر"),
+    ("الحكم", '=IF($B11=0,"ادخل ايراد الفترة او وحدات مباعة اولا",'
+              'IF($B17>0.02*$B11,"الفرق اكبر من 2% من الايراد: حقق في الهالك والاستلام والتحضير والمرتجعات، ولا تتهم احدا بالسرقة من رقم واحد",'
+              'IF($B17<-0.02*$B11,"الفعلي اقل من النظري باكثر من 2%: راجع الجرد والوصفات والكميات المباعة",'
+              '"الفرق داخل 2% من الايراد: تابع التسجيل اليومي")))', BLUE, None, ""),
+]
+for i, (label, value, fill, fmt, note) in enumerate(period_rows):
+    r = 5 + i
+    put(ws, r, 1, label, align="right", bold=True)
+    put(ws, r, 2, value, fill=fill, fmt=fmt, bold=True,
+        align="right" if isinstance(value, str) and not value.startswith("=") else "center")
+    put(ws, r, 3, note, align="right")
+
+# ---------------------------------------------------------------- 11 waste log
+ws = wb.create_sheet("سجل الهالك")
+setup(ws, "سجل الهالك المفسر (SAMPLE)",
+      "سجل يوما بيوم بسبب ومسؤول وقيمة — مجموع هذا الشيت هو المفسر في شيت النظري والفعلي",
+      [12, 14, 26, 16, 20, 44])
+header_row(ws, 4, ["الكود", "التاريخ", "السبب", "القيمة (ج.م)", "المسؤول", "ملحوظة"])
+for idx in range(5, 29):
+    seed = WASTE_LOG[idx - 5] if idx - 5 < len(WASTE_LOG) else (None,) * 6
+    for col, val in enumerate(seed, 1):
+        put(ws, idx, col, val, fill=YELLOW, fmt=MONEY if col == 4 else None,
+            align="right" if col in (3, 5, 6) else "center")
+put(ws, 30, 3, "اجمالي المفسر", bold=True, align="right")
+put(ws, 30, 4, "=SUM($D5:$D28)", fill=BLUE, fmt=MONEY, bold=True)
+dv = DataValidation(type="list", formula1='"' + ",".join(WASTE_REASONS) + '"',
+                    showErrorMessage=True, prompt="اختر سبب الهالك من القائمة")
+ws.add_data_validation(dv); dv.add("C5:C28")
+dv = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0",
+                    showErrorMessage=True, prompt="قيمة الهالك لا تكون سالبة")
+ws.add_data_validation(dv); dv.add("D5:D28")
+
+# ---------------------------------------------------------------- 12 yield tests
+ws = wb.create_sheet("اختبارات العائد")
+setup(ws, "اختبارات العائد: قبل التحضير وبعده (SAMPLE)",
+      "العائد = بعد ÷ قبل • الهالك المقترح = 100% − العائد • تكلفة بعد التحضير = التكلفة ÷ العائد",
+      [12, 14, 12, 24, 10, 15, 15, 12, 14, 15, 17, 18, 12])
+header_row(ws, 4, ["الكود", "التاريخ", "كود المكون", "المكون", "الوحدة", "قبل التحضير",
+                   "بعد التحضير", "العائد", "هالك مقترح", "تكلفة الوحدة",
+                   "تكلفة بعد التحضير", "القائم بالاختبار", "فحص صحة"])
+for idx in range(5, 21):
+    seed = YIELD_TESTS[idx - 5] if idx - 5 < len(YIELD_TESTS) else (None,) * 6
+    put(ws, idx, 1, seed[0], fill=YELLOW)
+    put(ws, idx, 2, seed[1], fill=YELLOW)
+    put(ws, idx, 3, seed[2], fill=YELLOW)
+    put(ws, idx, 6, seed[3], fill=YELLOW, fmt=QTY)
+    put(ws, idx, 7, seed[4], fill=YELLOW, fmt=QTY)
+    put(ws, idx, 12, seed[5], fill=YELLOW, align="right")
+    put(ws, idx, 4, f'=IF($C{idx}="","",IFERROR(INDEX({ING}!$B${I_FIRST}:$B${I_LAST},MATCH($C{idx},{ING}!$A${I_FIRST}:$A${I_LAST},0)),"غير موجود"))', fill=BLUE, align="right")
+    put(ws, idx, 5, f'=IF($C{idx}="","",IFERROR(INDEX({ING}!$D${I_FIRST}:$D${I_LAST},MATCH($C{idx},{ING}!$A${I_FIRST}:$A${I_LAST},0)),""))', fill=BLUE)
+    put(ws, idx, 8, f'=IF(OR($A{idx}="",$F{idx}<=0),"",$G{idx}/$F{idx})', fill=BLUE, fmt=PCT, bold=True)
+    put(ws, idx, 9, f'=IF($A{idx}="","",1-$H{idx})', fill=BLUE, fmt=PCT)
+    put(ws, idx, 10, f'=IF($C{idx}="","",IFERROR(INDEX({ING}!$E${I_FIRST}:$E${I_LAST},MATCH($C{idx},{ING}!$A${I_FIRST}:$A${I_LAST},0)),""))', fill=BLUE, fmt=MONEY)
+    put(ws, idx, 11, f'=IF(OR($A{idx}="",$H{idx}<=0),"",$J{idx}/$H{idx})', fill=BLUE, fmt=MONEY, bold=True)
+    put(ws, idx, 13, f'=IF($A{idx}="","",IF(OR($F{idx}<=0,$G{idx}<=0,$G{idx}>$F{idx},'
+                     f'ISNA(MATCH($C{idx},{ING}!$A${I_FIRST}:$A${I_LAST},0))),1,0))', fill=BLUE, fmt=MONEY0)
+
+# ---------------------------------------------------------------- 13 checks
+ws = wb.create_sheet("الفحوصات")
+setup(ws, "فحوصات صفر-فرق (SAMPLE)",
       "لو أي فحص ليس صفرًا / ليس ✓ — لا تعتمد الأرقام حتى تعرف السبب",
       [52, 22, 20, 52], landscape=False)
 header_row(ws, 4, ["الفحص", "الفرق", "الحالة", "معناه"])
@@ -474,6 +597,15 @@ checks = [
     ("مجموع فحص لقطات الهامش",
      f"=SUM({SNP}!L5:L28)",
      "سعر اللقطة − تكلفتها = هامشها"),
+    ("فرق الفترة − مفسر − غير مفسر",
+     f"={PER}!B21",
+     "اغلاق النظري والفعلي حسابيا"),
+    ("اختبارات عائد غير صالحة",
+     f"=SUM({YLD}!M5:M20)",
+     "بعد التحضير لا يزيد عن قبله والمكون موجود"),
+    ("اطباق بلا حدود تصنيف فئة",
+     f"=COUNTA({REC}!A{R_FIRST}:A{R_LAST})-COUNT({REC}!Y{R_FIRST}:Y{R_LAST})",
+     "كل طبق له حصة فئة وحد شعبية وخط هامش"),
 ]
 for i, (name, formula, meaning) in enumerate(checks):
     r = 5 + i
@@ -481,34 +613,48 @@ for i, (name, formula, meaning) in enumerate(checks):
     put(ws, r, 2, formula, fill=BLUE, fmt='0.0000', bold=True)
     put(ws, r, 3, f'=IF(ABS($B{r})<0.005,"✓ صفر فرق","✗ راجع")', fill=BLUE, bold=True)
     put(ws, r, 4, meaning, align="right")
+# ---------------------------------------------------------------- 14 guide (last)
+ws = wb.create_sheet("الدليل")
+setup(ws, "دليل الاستخدام (SAMPLE)",
+      "الرئيسية اولا وهذا الدليل اخيرا — اصفر ادخال وازرق معادلة حية",
+      [110], landscape=False)
 instructions = [
     "طريقة الاستخدام:",
-    "1) شيت المكونات: حدث تكلفة وحدة كل مكون من آخر فاتورة شراء (شاملة ما تريد تحميله).",
-    "2) شيت بنود الوصفة: كمية صافية لكل دفعة + هالك تحضير/تقليم %. الكمية الإجمالية تُحسب تلقائيًا.",
-    "3) شيت الوصفات: سعر البيع والوحدات المباعة بالفترة والحصص الناتجة من الدفعة (Yield).",
-    "4) شيت هندسة القائمة: راجع التصنيف والتوصية، وشيت السيناريوهات: جرب تضخمًا وتغيير سعر.",
-    "5) الصفوف الفارغة في كل جدول جاهزة للإضافة بنفس المعادلات — املأ الأصفر فقط.",
-    "6) v2: تغليف لكل طبق في شيت الوصفات، ووصفات فرعية بشيت مستقل تدخل كبند بنوع مرجع وصفة فرعية، وكومبو وقنوات توصيل ولقطات هامش بشيتاتها.",
-    "7) سيناريو الصدمة: كود مكون ونسبة اضافية فوق التضخم العام — في هذا الملف تطبق على بنود المكون المباشرة، وفي تطبيق الويب تصل عبر الوصفات الفرعية ايضا.",
-    "حدود صريحة: التكلفة مكونات فقط، والهامش قبل الأجور والإيجار والطاقة والعمولات؛ ليس صافي ربح.",
+    "1) شيت المكونات: حدث تكلفة وحدة كل مكون من اخر فاتورة شراء (شاملة ما تريد تحميله).",
+    "2) شيت بنود الوصفة: كمية صافية لكل دفعة + هالك تحضير/تقليم %. الكمية الاجمالية تحسب تلقائيا.",
+    "3) شيت الوصفات: سعر البيع قبل الضريبة او صافي ما يصلك، والوحدات المباعة بالفترة، والحصص الناتجة، والتغليف. الاعمدة المساعدة الاخيرة تحسب حجم الفئة وحصتها وحد الشعبية وخط الهامش المرجح.",
+    "4) هندسة القائمة داخل كل فئة: حد الشعبية = 70% × (100 ÷ اطباق الفئة) من وحدات الفئة، وخط الهامش متوسط مرجح بالمبيعات. استخدم مبيعات 4 الى 12 اسبوعا. الاجور غير داخلة، والفئة اقل من 3 اطباق حكمها ضعيف. الاجراء: نجم احميه، حصان شغل ارفع هامش بحذر، لغز زود ظهوره، كلب اصلح او احذف.",
+    "5) النظري والفعلي: النظري مكونات الوصفات بلا تغليف، والفعلي مخزون اول + مشتريات − مخزون اخر. ايراد الفترة المدخل اساس النسب، وصفره يعني ايراد الاطباق صراحة. سجل الهالك المفسر في شيت سجل الهالك، وغير المفسر حقق فيه بهدوء؛ فرق اكبر من 2% من الايراد يستحق التحقيق ولا يعني وحده سرقة.",
+    "6) اختبارات العائد: اوزن قبل التحضير وبعده لنفس الدفعة وكرر القياس. الهالك المقترح يقارن بهالك بنود الوصفة قبل تغييره.",
+    "7) الصفوف الفارغة في كل جدول جاهزة للاضافة بنفس المعادلات — املا الاصفر فقط.",
+    "8) تغليف لكل طبق، ووصفات فرعية تدخل كبند بنوع مرجع وصفة فرعية، وكومبو وقنوات توصيل ولقطات هامش بشيتاتها.",
+    "9) سيناريو الصدمة: كود مكون ونسبة اضافية فوق التضخم العام — في هذا الملف تطبق على بنود المكون المباشرة، وفي تطبيق الويب تصل عبر الوصفات الفرعية ايضا.",
+    "حدود صريحة: التكلفة مكونات فقط، والنظري يستبعد التغليف، والهامش قبل الاجور والايجار والطاقة والعمولات؛ ليس صافي ربح.",
     "كل البيانات SAMPLE خيالية للتعليم. من تصميم محاسب وبمساعدة ذكاء اصطناعي — Ahmed Ezzat Ahmed, Cairo & Remote.",
     "Portfolio: https://ahmedezzat72.github.io/  •  GitHub: https://github.com/ahmedezzat72",
 ]
-r0 = 5 + len(checks) + 1
 for i, line in enumerate(instructions):
-    ws.merge_cells(start_row=r0 + i, start_column=1, end_row=r0 + i, end_column=4)
-    c = put(ws, r0 + i, 1, line, align="right", bold=(i == 0))
-    ws.row_dimensions[r0 + i].height = 24
+    ws.merge_cells(start_row=5 + i, start_column=1, end_row=5 + i, end_column=1)
+    c = put(ws, 5 + i, 1, line, align="right", bold=(i == 0))
+    c.alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+    ws.row_dimensions[5 + i].height = 36
 
 # dashboard chart now that recipes exist
-dash = wb["لوحة المؤشرات"]
+dash = wb["الرئيسية"]
 data = Reference(wb["الوصفات"], min_col=9, min_row=4, max_row=R_FIRST + len(RECIPES) - 1)
 cats = Reference(wb["الوصفات"], min_col=2, min_row=R_FIRST, max_row=R_FIRST + len(RECIPES) - 1)
 chart.add_data(data, titles_from_data=True)
 chart.set_categories(cats)
 chart.legend = None
-dash.add_chart(chart, "A13")
+dash.add_chart(chart, "A15")
+put(dash, 33, 1, "روابط الشيتات — اضغط للانتقال:", bold=True, align="right")
+for i, name in enumerate(wb.sheetnames):
+    r = 34 + i
+    c = put(dash, r, 1, name, align="right", bold=True)
+    c.hyperlink = f"#'{name}'!A1"
+    c.font = Font(name="Calibri", size=11, bold=True, color="315F8F", underline="single")
+    put(dash, r, 2, "افتح", align="center")
 
-wb.active = wb["لوحة المؤشرات"]
+wb.active = wb["الرئيسية"]
 wb.save(OUT)
 print(f"saved {OUT} sheets={wb.sheetnames}")

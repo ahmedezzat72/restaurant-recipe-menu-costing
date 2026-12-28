@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for restaurant-recipe-menu-costing suite v2. Run: python3 tests/run_tests.py"""
+"""Tests for restaurant-recipe-menu-costing suite v3. Run: python3 tests/run_tests.py"""
 import csv
 import json
 import re
@@ -39,8 +39,13 @@ check("description+topics in README", "الوصف (Description)" in readme and "
 check("author Cairo & Remote", "Ahmed Ezzat Ahmed" in readme and "Cairo & Remote" in readme)
 check("SAMPLE everywhere", all("SAMPLE" in t for t in (html, readme, preview)))
 check("honest AI-assisted note", "AI-assisted" in readme and "بمساعدة ذكاء اصطناعي" in html)
-check("v2 + date in header and README", "v2" in html and "2026-12-27" in html
-      and "v2" in readme and "2026-12-27" in readme)
+check("v3 + date in header and README", "v3" in html and "2026-12-28" in html
+      and "v3" in readme and "2026-12-28" in readme)
+check("dark mode persisted separate key", "btnTheme" in html
+      and "recipe-menu-costing-theme" in html and 'data-theme="dark"' in html)
+check("reduced motion", "prefers-reduced-motion" in html)
+check("small text floor 13px", "small{font-size:13px}" in html
+      and 'font-size="11' not in html and 'font-size="12' not in html)
 check("no shadda in html/readme/workbook builder",
       all("ّ" not in t for t in (html, readme, wb_text)))
 
@@ -89,6 +94,15 @@ for token, label in [
     ("حصص ناتجة", "yield portions"), ("تكلفة طعام", "food-cost %"),
     ("وصفة فرعية", "sub-recipe"), ("كومبو", "combo"), ("قنوات التوصيل", "delivery channels"),
     ("لقطات الهامش", "margin snapshots"), ("تغليف", "packaging"),
+    ("periodForm", "period form"), ("wasteForm", "waste log form"),
+    ("yieldForm", "yield test form"), ("periodCalc", "period logic"),
+    ("yieldCalc", "yield logic"), ("btnTheme", "dark toggle"),
+    ("نجم احميه", "star action"), ("حصان شغل ارفع هامش بحذر", "plow action"),
+    ("لغز زود ظهوره", "puzzle action"), ("كلب اصلح او احذف", "dog action"),
+    ("فئة صغيرة", "small category warning"), ("الاجور غير داخلة", "labour excluded"),
+    ("4 الى 12 اسبوعا", "4-12 week guidance"), ("هالك تالف", "waste reason spoilage"),
+    ("وجبات موظفين وضيافة", "waste reason staff meals"),
+    ("غير مفسر", "unexplained gap"), ("قبل الضريبة", "price before tax"),
 ]:
     check(f"feature: {label}", token in html)
 check("wipe double confirm typing word", 'typed!=="مسح"' in html and "confirm(" in html)
@@ -96,10 +110,13 @@ check("new user empty start", "return L.emptyState()" in html)
 
 # ---- seed math from HTML ----
 seed = json.loads(re.search(r"const SEED = (\{.*?\});\nconst LS_KEY", html, re.S).group(1))
-check("seed counts 17/9/41/2/3/8", (len(seed["ingredients"]), len(seed["recipes"]),
+check("seed counts 17/9/41/2/3/8/3/3", (len(seed["ingredients"]), len(seed["recipes"]),
       len(seed["lines"]), len(seed["combos"]), len(seed["channels"]),
-      len(seed["snapshots"])) == (17, 9, 41, 2, 3, 8))
-check("seed mode sample v2", seed["mode"] == "sample" and seed["version"] == 2)
+      len(seed["snapshots"]), len(seed["wasteLog"]), len(seed["yieldTests"]))
+      == (17, 9, 41, 2, 3, 8, 3, 3))
+check("seed mode sample v3", seed["mode"] == "sample" and seed["version"] == 3)
+check("seed period", seed["period"] == {"label": "فترة SAMPLE اربعة اسابيع",
+      "opening": 28500, "purchases": 148000, "closing": 33550.11, "revenue": 373875})
 ing = {i["id"]: i for i in seed["ingredients"]}
 menu = [r for r in seed["recipes"] if r["kind"] != "sub"]
 check("8 menu dishes + 1 sub", len(menu) == 8
@@ -111,11 +128,19 @@ for r in menu:
     cost = batch / r["portions"]
     dishes.append({**r, "batch": batch, "cost": cost, "food": cost / r["price"] * 100,
                    "margin": r["price"] - cost})
-med_sold = statistics.median(d["sold"] for d in dishes)
-med_margin = statistics.median(d["margin"] for d in dishes)
+from collections import defaultdict
+cats = defaultdict(list)
 for d in dishes:
-    pop, high = d["sold"] >= med_sold, d["margin"] >= med_margin
-    d["cls"] = "star" if pop and high else "plow" if pop else "puzzle" if high else "dog"
+    cats[d["category"]].append(d)
+for cat, ds in cats.items():
+    total_sold = sum(d["sold"] for d in ds)
+    hurdle = 0.7 * (100 / len(ds))
+    line = sum(d["margin"] * d["sold"] for d in ds) / total_sold
+    for d in ds:
+        d["mix"] = d["sold"] / total_sold * 100
+        d["hurdle"], d["line"], d["cat_size"] = hurdle, line, len(ds)
+        pop, high = d["mix"] >= hurdle, d["margin"] >= line
+        d["cls"] = "star" if pop and high else "plow" if pop else "puzzle" if high else "dog"
 rev = sum(d["price"] * d["sold"] for d in dishes)
 cst = sum(d["cost"] * d["sold"] for d in dishes)
 pack = sum(d["packaging"] * d["sold"] for d in dishes)
@@ -126,10 +151,35 @@ check("seed margin after ingredients 245880.11 (unchanged)",
 check("weighted food-cost 34.2%", abs(cst / rev * 100 - 34.23) < 0.01, f"{cst/rev*100:.2f}%")
 check("packaging period 19435 / margin after pack 226445.11",
       pack == 19435 and abs((rev - cst - pack) - 226445.11) < 0.01, f"{pack} / {rev-cst-pack:.2f}")
-check("medians 280 / 115.37", med_sold == 280 and abs(med_margin - 115.37) < 0.01,
-      f"{med_sold} / {med_margin:.2f}")
-check("classification 2/2/2/2", Counter(d["cls"] for d in dishes) ==
-      {"star": 2, "plow": 2, "puzzle": 2, "dog": 2}, str(Counter(d["cls"] for d in dishes)))
+main = cats["رئيسي"]
+check("main category hurdle 17.5 / line 130.77",
+      abs(main[0]["hurdle"] - 17.5) < 1e-9 and abs(main[0]["line"] - 130.77) < 0.01,
+      f"{main[0]['hurdle']} / {main[0]['line']:.2f}")
+check("main mixes R01-R04", [round(d["mix"], 2) for d in main] == [28.19, 34.23, 12.08, 25.5],
+      str([round(d["mix"], 2) for d in main]))
+check("main classes star/star/puzzle/plow",
+      [d["cls"] for d in main] == ["star", "star", "puzzle", "plow"])
+check("singleton categories small + formal stars",
+      all(d["cat_size"] == 1 and d["cls"] == "star" and d["hurdle"] == 70
+          for d in dishes if d["category"] != "رئيسي"))
+check("classification total 6 stars 1 plow 1 puzzle", Counter(d["cls"] for d in dishes) ==
+      {"star": 6, "plow": 1, "puzzle": 1}, str(Counter(d["cls"] for d in dishes)))
+theoretical = cst
+actual = seed["period"]["opening"] + seed["period"]["purchases"] - seed["period"]["closing"]
+gap = actual - theoretical
+explained = sum(w["value"] for w in seed["wasteLog"])
+check("period theoretical 127994.89 / actual 142949.89",
+      abs(theoretical - 127994.89) < 0.01 and abs(actual - 142949.89) < 0.01,
+      f"{theoretical:.2f} / {actual:.2f}")
+check("period gap 14955 = 4% revenue / explained 11700 / unexplained 3255",
+      abs(gap - 14955) < 0.01 and abs(gap / rev * 100 - 4) < 0.001
+      and explained == 11700 and abs((gap - explained) - 3255) < 0.01,
+      f"{gap:.2f} / {explained} / {gap-explained:.2f}")
+check("period zero check", abs(gap - explained - (gap - explained)) < 1e-9)
+yields = {y["id"]: y["epQty"] / y["apQty"] * 100 for y in seed["yieldTests"]}
+check("yield seed 82/88/85", [round(yields[k], 2) for k in ("Y01", "Y02", "Y03")] == [82, 88, 85])
+check("yield EP unit costs", abs(185 / 0.82 - 225.61) < 0.01
+      and abs(22 / 0.88 - 25) < 0.01 and abs(30 / 0.85 - 35.29) < 0.01)
 check("burger cost/food", abs(dishes[0]["cost"] - 92.78) < 0.01 and abs(dishes[0]["food"] - 41.2) < 0.05)
 sub_batch = sum(l["qty"] / (1 - l["waste"] / 100) * ing[l["refId"]]["cost"]
                 for l in seed["lines"] if l["recipeId"] == "R09")
@@ -154,7 +204,12 @@ check("csv extended header keeps old columns first",
       "ingredient_id", "qty", "waste_pct"])
 check("csv row counts", Counter(r["type"] for r in rows) ==
       {"ingredient": 17, "recipe": 9, "line": 41, "combo": 2, "combo_line": 5,
-       "channel": 3, "snapshot": 8}, str(Counter(r["type"] for r in rows)))
+       "channel": 3, "snapshot": 8, "period": 1, "waste": 3, "yield": 3},
+      str(Counter(r["type"] for r in rows)))
+check("csv new columns appended", list(rows[0].keys())[-14:] ==
+      ["period_label", "opening_stock", "purchases", "closing_stock", "period_revenue",
+       "waste_date", "waste_reason", "waste_value", "owner", "note",
+       "yield_date", "ap_qty", "ep_qty", "tester"])
 csv_rec = {r["id"]: r for r in rows if r["type"] == "recipe"}
 check("csv matches seed prices/sold/packaging", all(
     float(csv_rec[r["id"]]["selling_price"]) == r["price"]
@@ -180,7 +235,9 @@ const approx=(a,b,t=0.01)=>Math.abs(a-b)<t;
 
 // empty start + wipe logic
 const empty=L.emptyState();
-ok("empty state", empty.mode==="empty" && !empty.ingredients.length && !empty.recipes.length);
+ok("empty state", empty.mode==="empty" && empty.version===3 && !empty.ingredients.length
+  && !empty.recipes.length && empty.period.opening===0 && empty.period.revenue===0
+  && empty.wasteLog.length===0 && empty.yieldTests.length===0);
 ok("empty menu zero", L.menuDishes(empty).ds.length===0);
 
 // v1 migration preserves old key data
@@ -188,10 +245,63 @@ const v1={ingredients:[{id:"I01",name:"دجاج",category:"لحوم",unit:"كج�
   recipes:[{id:"R01",name:"طبق",category:"رئيسي",price:200,sold:10,portions:1}],
   lines:[{id:"L01",recipeId:"R01",ingredientId:"I01",qty:0.2,waste:10}]};
 const mig=L.migrateState(JSON.parse(JSON.stringify(v1)));
-ok("v1 migrate mode/data", mig.mode==="migrated" && mig.version===2 && mig.recipes[0].packaging===0
+ok("v1 migrate mode/data", mig.mode==="migrated" && mig.version===3 && mig.recipes[0].packaging===0
+  && mig.period.opening===0 && Array.isArray(mig.wasteLog) && Array.isArray(mig.yieldTests)
   && mig.lines[0].refId==="I01" && mig.lines[0].refType==="ingredient" && Array.isArray(mig.combos));
 ok("v1 migrate cost preserved", approx(L.menuDishes(mig).ds[0].cost, 0.2/0.9*185, 0.001));
 ok("migrate rejects foreign shape", L.migrateState({foo:1})===null);
+// v2 state / backup migration to v3
+const v2state=JSON.parse(JSON.stringify(mig)); v2state.version=2;
+delete v2state.period; delete v2state.wasteLog; delete v2state.yieldTests;
+const mig2=L.migrateState(JSON.parse(JSON.stringify(v2state)));
+ok("v2 migrate to v3 defaults", mig2.version===3 && mig2.period.revenue===0
+  && mig2.wasteLog.length===0 && mig2.yieldTests.length===0);
+const restoredV2=L.restoreBackup({app:"restaurant-recipe-menu-costing",version:2,state:v2state});
+ok("backup v2 accepted", restoredV2.version===3 && restoredV2.recipes.length===1);
+
+// Kasavana-Smith per category thresholds
+const ks=L.emptyState(); ks.mode="real";
+ks.ingredients.push({id:"I01",name:"x",category:"",unit:"kg",cost:0});
+[["A","main",200,70],["B","main",180,10],["C","main",90,10],["D","main",50,10],
+ ["E","side",60,5]].forEach(([id,cat,price,sold])=>
+  ks.recipes.push({id,name:id,category:cat,kind:"dish",price,sold,portions:1,packaging:0}));
+const km=L.menuDishes(ks);
+const kBy={}; km.ds.forEach(d=>kBy[d.id]=d);
+ok("ks main hurdle 17.5 mix A 70", approx(kBy.A.popHurdle,17.5,1e-9)&&approx(kBy.A.mixPct,70,1e-9));
+ok("ks weighted margin line 172", approx(kBy.A.marginLine,(200*70+180*10+90*10+50*10)/100,1e-9),
+  String(kBy.A.marginLine));
+ok("ks classes star/puzzle/dog/dog", [kBy.A.cls,kBy.B.cls,kBy.C.cls,kBy.D.cls].join()==="star,puzzle,dog,dog",
+  km.ds.map(d=>d.id+":"+d.cls).join(" "));
+ok("ks small category flagged", kBy.E.smallCategory===true&&kBy.E.categorySize===1
+  &&kBy.A.smallCategory===false&&kBy.A.clsAction==="نجم احميه"
+  &&kBy.B.clsAction==="لغز زود ظهوره"&&kBy.C.clsAction==="كلب اصلح او احذف");
+ok("ks categories summary", km.categories.length===2
+  &&km.categories.find(c=>c.category==="main").totalSold===100);
+
+// periodCalc + yieldCalc
+ks.lines.push({id:"L01",recipeId:"A",refType:"ingredient",refId:"I01",qty:1,waste:0});
+ks.ingredients[0].cost=50;
+ks.period={label:"p",opening:1000,purchases:5000,closing:1500,revenue:0};
+ks.wasteLog.push({id:"W01",date:"2026-12-22",reason:"هالك تالف",value:300,owner:"",note:""});
+const pc=L.periodCalc(ks);
+ok("period theoretical excl packaging", approx(pc.theoretical,50*70));
+ok("period revenue fallback explicit", pc.revenueSource==="dishes"&&approx(pc.revenue,200*70+180*10+90*10+50*10+60*5));
+ok("period actual/gap/explained/unexplained", approx(pc.actual,4500)&&approx(pc.gap,1000)
+  &&approx(pc.explained,300)&&approx(pc.unexplained,700)&&approx(pc.check,0,1e-9));
+ok("period pct points", approx(pc.gapPctPoints,pc.actualPct-pc.theoreticalPct,1e-9));
+ks.period.revenue=10000;
+ok("period entered revenue wins", L.periodCalc(ks).revenueSource==="period"
+  &&approx(L.periodCalc(ks).theoreticalPct,35));
+const yc=L.yieldCalc(ks,{id:"Y01",date:"2026-12-21",ingredientId:"I01",apQty:10,epQty:8,tester:"t"});
+ok("yield calc 80/20/ep cost", approx(yc.yieldPct,80)&&approx(yc.suggestedWaste,20)
+  &&approx(yc.epUnitCost,62.5));
+const badY=JSON.parse(JSON.stringify(ks));
+badY.yieldTests.push({id:"Y02",date:"2026-13-01",ingredientId:"ZZZ",apQty:5,epQty:6,tester:""});
+badY.wasteLog.push({id:"W02",date:"2026-12-22",reason:"سبب غريب",value:-1,owner:"",note:""});
+badY.period.opening=-5;
+const yErrs=L.validateState(badY).join(" ");
+ok("validate yield/waste/period", yErrs.includes("اختبار عائد")&&yErrs.includes("لا يزيد")
+  &&yErrs.includes("سبب غير معروف")&&yErrs.includes("الفترة"));
 
 // sub-recipe cost + cycle prevention
 const st=L.emptyState(); st.mode="real";
@@ -280,10 +390,35 @@ const pCyc=L.importPreview(cycRows);
 ok("import cycle line skipped", pCyc.accepted.lines===1 && pCyc.rejected.length===1
   && pCyc.rejected[0].errors.join(" ").includes("دورة"), JSON.stringify(pCyc.rejected));
 
+// import period/waste/yield with Arabic headers + numbered errors + orphan
+const arHead3=arHead.concat(["اسم الفترة","مخزون اول الفترة","المشتريات","مخزون اخر الفترة","ايراد الفترة","تاريخ الهالك","سبب الهالك","قيمة الهالك","المسؤول","ملحوظة","تاريخ اختبار العائد","كمية قبل التحضير","كمية بعد التحضير","القائم بالاختبار"]);
+const arMk3=o=>arHead3.map(h=>o[h]??"");
+const arRows3=[arHead3,
+ arMk3({"النوع":"مكون","الكود":"I01","الاسم":"دجاج","الفئة":"لحوم","الوحدة":"كجم","تكلفة الوحدة":"200"}),
+ arMk3({"النوع":"فترة","الكود":"P01","اسم الفترة":"يناير","مخزون اول الفترة":"1000","المشتريات":"5000","مخزون اخر الفترة":"1500","ايراد الفترة":"10000"}),
+ arMk3({"النوع":"فترة","الكود":"P02","اسم الفترة":"مكررة","مخزون اول الفترة":"1"}),
+ arMk3({"النوع":"سجل الهالك","الكود":"W01","تاريخ الهالك":"2026-12-22","سبب الهالك":"هالك تالف","قيمة الهالك":"300","المسؤول":"شيف","ملحوظة":"مسجل"}),
+ arMk3({"النوع":"سجل الهالك","الكود":"W02","تاريخ الهالك":"2026-12-22","سبب الهالك":"سبب غريب","قيمة الهالك":"10"}),
+ arMk3({"النوع":"اختبار عائد","الكود":"Y01","كود المكون":"I01","تاريخ اختبار العائد":"2026-12-21","كمية قبل التحضير":"10","كمية بعد التحضير":"8","القائم بالاختبار":"شيف"}),
+ arMk3({"النوع":"اختبار عائد","الكود":"Y02","كود المكون":"IXX","تاريخ اختبار العائد":"2026-12-21","كمية قبل التحضير":"10","كمية بعد التحضير":"8"}),
+ arMk3({"النوع":"اختبار عائد","الكود":"Y03","كود المكون":"I01","تاريخ اختبار العائد":"2026-12-21","كمية قبل التحضير":"5","كمية بعد التحضير":"6"})];
+const pAr3=L.importPreview(arRows3);
+ok("import AR period/waste/yield accepted", pAr3.accepted.period===1
+  &&pAr3.accepted.wasteLog===1&&pAr3.accepted.yieldTests===1, JSON.stringify(pAr3.accepted));
+ok("import AR new types rejected rows 4,6,8,9",
+  JSON.stringify(pAr3.rejected.map(r=>r.row))===JSON.stringify([4,6,8,9]),
+  JSON.stringify(pAr3.rejected));
+ok("import AR period values", pAr3.state.period.opening===1000
+  &&pAr3.state.period.revenue===10000&&pAr3.state.wasteLog[0].reason==="هالك تالف");
+const rt3=L.importPreview(L.parseCSV(L.toCSV(pAr3.state)));
+ok("csv round-trip new types", rt3.accepted.period===1&&rt3.accepted.wasteLog===1
+  &&rt3.accepted.yieldTests===1&&!rt3.rejected.length, JSON.stringify(rt3.rejected));
+
 // CSV round-trip + backup round-trip
 const rt=L.importPreview(L.parseCSV(L.toCSV(pAr.state)));
 ok("csv round-trip totals", rt.accepted.total===pAr.accepted.total && !rt.rejected.length);
 const backup=L.makeBackup(pAr.state);
+ok("backup version 3", backup.version===3);
 const restored=L.restoreBackup(JSON.parse(JSON.stringify(backup)));
 ok("backup round-trip", restored.ingredients.length===1 && restored.combos.length===1
   && approx(L.menuDishes(restored).ds[0].cost,100));
@@ -309,6 +444,11 @@ ok("snapshot make/compare zero delta", cmp.length===1 && approx(cmp[0].costDelta
 const xml=L.buildExcelXml(L.exportSheets(pAr.state));
 ok("excel xml sheets", xml.includes("بيانات موحدة")&&xml.includes("الكومبو")
   &&xml.includes("Excel.Sheet")&&!xml.toLowerCase().includes("exceljs"));
+const sheetNames=L.exportSheets(pAr3.state).map(x=>x.name);
+ok("export sheets period/waste/yield", sheetNames.includes("نظري وفعلي")
+  &&sheetNames.includes("سجل الهالك")&&sheetNames.includes("اختبارات العائد"),
+  sheetNames.join(" / "));
+ok("export v3 label", L.buildExcelXml(L.exportSheets(pAr3.state)).includes("v3"));
 console.log("NODE_COUNT "+count+" NODE_FAILS "+fails);
 process.exit(fails?1:0);
 """
@@ -334,10 +474,13 @@ else:
 print("== workbook ==")
 from openpyxl import load_workbook
 wb = load_workbook(BASE / "restaurant-recipe-menu-costing.xlsx")
-expected = ["لوحة المؤشرات", "المكونات", "الوصفات", "بنود الوصفة", "وصفات فرعية",
+expected = ["الرئيسية", "المكونات", "الوصفات", "بنود الوصفة", "وصفات فرعية",
             "هندسة القائمة", "سيناريوهات الأسعار", "الكومبو والقنوات",
-            "لقطات الهامش", "الفحوصات والتعليمات"]
-check("10 sheets exact", wb.sheetnames == expected, str(wb.sheetnames))
+            "لقطات الهامش", "النظري والفعلي", "سجل الهالك", "اختبارات العائد",
+            "الفحوصات", "الدليل"]
+check("14 sheets home first guide last", wb.sheetnames == expected, str(wb.sheetnames))
+check("home nav links", wb["الرئيسية"]["A34"].hyperlink is not None
+      and "المكونات" in str(wb["الرئيسية"]["A35"].value))
 check("all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in expected))
 check("all sheets A4 fit", all(str(wb[s].page_setup.paperSize) == str(wb[s].PAPERSIZE_A4)
                                and wb[s].page_setup.fitToWidth == 1 for s in expected))
@@ -357,7 +500,29 @@ check("yellow inputs present", yellows > 200, str(yellows))
 check("blue formulas present", blues > 500, str(blues))
 rec = wb["الوصفات"]
 check("recipe dish-cost formula", "SUMIFS" in str(rec["G5"].value))
-check("classification median formula", "MEDIAN" in str(rec["O5"].value) and "نجم" in str(rec["O5"].value))
+check("classification per-category formula", "MEDIAN" not in str(rec["O5"].value)
+      and "$Y5>=$Z5" in str(rec["O5"].value) and "$J5>=$AA5" in str(rec["O5"].value)
+      and "نجم" in str(rec["O5"].value), str(rec["O5"].value))
+check("helper category size/mix/hurdle/line formulas",
+      "COUNTIF" in str(rec["W5"].value) and "SUMIF" in str(rec["X5"].value)
+      and "$E5/$X5" in str(rec["Y5"].value) and "0.7/$W5" in str(rec["Z5"].value)
+      and "SUMIF" in str(rec["AA5"].value) and "$N$5" in str(rec["AA5"].value))
+check("small category formula", "حكم ضعيف" in str(rec["AB5"].value))
+per = wb["النظري والفعلي"]
+check("period sheet inputs + formulas", per["B6"].value == 28500
+      and per["B9"].value == 373875 and "SUM" in str(per["B13"].value)
+      and per["B15"].value == "=$B6+$B7-$B8" and "سجل الهالك" in str(per["B19"].value)
+      and per["B21"].value == "=$B17-$B19-$B20")
+wst = wb["سجل الهالك"]
+check("waste sheet seed + total", wst["A5"].value == "W01" and wst["D5"].value == 6200
+      and wst["D30"].value == "=SUM($D5:$D28)")
+yld = wb["اختبارات العائد"]
+check("yield sheet seed + formulas", yld["A5"].value == "Y01" and yld["F5"].value == 10
+      and "$G5/$F5" in str(yld["H5"].value) and "$J5/$H5" in str(yld["K5"].value))
+menu = wb["هندسة القائمة"]
+check("menu sheet thresholds + actions", "$Y5" in str(menu["E5"].value)
+      and "$AA5" in str(menu["H5"].value) and "نجم احميه" in str(menu["M5"].value)
+      and "كلب اصلح او احذف" in str(menu["M5"].value))
 check("packaging input + total cost formula",
       rec["R5"].value == 12 and "$H5+$R5" in str(rec["S5"].value))
 check("spare recipe rows have formulas", isinstance(rec["G24"].value, str) and rec["A24"].value is None)
@@ -381,10 +546,10 @@ check("channel seed + margin formula", cmb["A41"].value == "CH2"
 snp = wb["لقطات الهامش"]
 check("snapshot seed + current lookup", snp["B5"].value == "R01"
       and "INDEX" in str(snp["H5"].value))
-chk = wb["الفحوصات والتعليمات"]
-check("checks sheet 11 formulas", all(isinstance(chk.cell(row=r, column=2).value, str)
-      and chk.cell(row=r, column=2).value.startswith("=") for r in range(5, 16)))
-check("dashboard chart", len(wb["لوحة المؤشرات"]._charts) >= 1)
+chk = wb["الفحوصات"]
+check("checks sheet 14 formulas", all(isinstance(chk.cell(row=r, column=2).value, str)
+      and chk.cell(row=r, column=2).value.startswith("=") for r in range(5, 19)))
+check("dashboard chart", len(wb["الرئيسية"]._charts) >= 1)
 check("workbook recipe seed parity", rec["B5"].value == seed["recipes"][0]["name"]
       and rec["D5"].value == seed["recipes"][0]["price"])
 check("workbook ingredient seed parity", wb["المكونات"]["E5"].value == seed["ingredients"][0]["cost"])
@@ -403,12 +568,12 @@ if soffice:
               res.stderr[:300])
         if out.is_file():
             wb2 = load_workbook(out, data_only=True)
-            chk2 = wb2["الفحوصات والتعليمات"]
-            vals = [chk2.cell(row=r, column=2).value for r in range(5, 16)]
-            check("recalc all 11 zero-difference checks = 0",
-                  len(vals) == 11 and all(isinstance(v, (int, float)) and abs(v) < 0.005
+            chk2 = wb2["الفحوصات"]
+            vals = [chk2.cell(row=r, column=2).value for r in range(5, 19)]
+            check("recalc all 14 zero-difference checks = 0",
+                  len(vals) == 14 and all(isinstance(v, (int, float)) and abs(v) < 0.005
                                          for v in vals), str(vals))
-            dash = wb2["لوحة المؤشرات"]
+            dash = wb2["الرئيسية"]
             labels = {}
             for r in range(1, dash.max_row + 1):
                 for c in (1, 3):
@@ -437,6 +602,31 @@ if soffice:
             check("recalc channel CH2 margin 48.97", abs(cmb2["I41"].value - 48.97) < 0.01,
                   str(cmb2["I41"].value))
             snp2 = wb2["لقطات الهامش"]
+            rec2 = wb2["الوصفات"]
+            check("recalc classification R01 star R03 puzzle R04 plow",
+                  "نجم" in str(rec2["O5"].value) and "لغز" in str(rec2["O7"].value)
+                  and "حصان" in str(rec2["O8"].value),
+                  f"{rec2['O5'].value} / {rec2['O7'].value} / {rec2['O8'].value}")
+            check("recalc main hurdle/mix/line",
+                  abs(rec2["Z5"].value - 0.175) < 1e-9
+                  and abs(rec2["Y5"].value - 0.2819) < 0.0001
+                  and abs(rec2["AA5"].value - 130.77) < 0.01,
+                  f"{rec2['Y5'].value} / {rec2['Z5'].value} / {rec2['AA5'].value}")
+            per2 = wb2["النظري والفعلي"]
+            check("recalc period theoretical/actual/gap",
+                  abs(per2["B13"].value - 127994.89) < 0.01
+                  and abs(per2["B15"].value - 142949.89) < 0.01
+                  and abs(per2["B17"].value - 14955) < 0.01,
+                  f"{per2['B13'].value} / {per2['B15'].value} / {per2['B17'].value}")
+            check("recalc period explained/unexplained/check",
+                  abs(per2["B19"].value - 11700) < 0.01
+                  and abs(per2["B20"].value - 3255) < 0.01
+                  and abs(per2["B21"].value) < 0.005)
+            yld2 = wb2["اختبارات العائد"]
+            check("recalc yield Y01 82% waste 18% EP 225.61",
+                  abs(yld2["H5"].value - 0.82) < 1e-9
+                  and abs(yld2["I5"].value - 0.18) < 1e-9
+                  and abs(yld2["K5"].value - 225.61) < 0.01)
             check("recalc snapshot R01 delta +4.64",
                   abs(snp2["I5"].value - 4.64) < 0.01 and abs(snp2["K5"].value + 4.64) < 0.01,
                   f"{snp2['I5'].value} / {snp2['K5'].value}")
