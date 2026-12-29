@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تكلفة الوصفات وهندسة القائمة v3 — SAMPLE | Ahmed Ezzat Ahmed</title>
-<meta name="description" content="نظام عربي SAMPLE لحساب تكلفة الوصفات والوصفات الفرعية والتغليف والكومبو وقنوات التوصيل وهندسة القائمة داخل كل فئة، والنظري مقابل الفعلي، وسجل الهالك، واختبارات العائد، وسيناريوهات الاسعار ولقطات الهامش.">
+<title>تكلفة الوصفات وتصنيف أطباق القائمة، الإصدار 3 — SAMPLE | Ahmed Ezzat Ahmed</title>
+<meta name="description" content="تطبيق عربي ببيانات SAMPLE التجريبية لحساب تكلفة الوصفات والوصفات الفرعية والتغليف والوجبات المجمعة وطرق البيع والتوصيل، وتصنيف أطباق القائمة داخل كل فئة حسب الشعبية والهامش، ومقارنة التكلفة المتوقعة من الوصفات بالتكلفة الفعلية من المخزون، مع سجل هالك موضح سببه واختبارات نسبة الاستفادة بعد التحضير وسيناريوهات تغير الأسعار وسجلات هامش مؤرخة. التواريخ بصيغة يوم/شهر/سنة.">
 <style>
 :root{
   --olive:#22331c;--olive2:#31491f;--olive3:#49662f;--saffron:#e8a90c;--saffron2:#f6c945;
-  --cream:#fff8e8;--cream2:#f6ead0;--paper:#fffdf6;--ink:#26301f;--muted:#68705c;
+  --cream:#fff8e8;--cream2:#f6ead0;--paper:#fffdf6;--ink:#26301f;--muted:#4f5942;
   --line:#e2d5b8;--red:#b3402a;--teal:#2e6f5e;--blue:#315f8f;--shadow:0 18px 45px rgba(34,51,28,.16);
   --radius:20px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:
+body{margin:0;font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:
   radial-gradient(900px 480px at 85% -80px,rgba(232,169,12,.28),transparent 60%),
   radial-gradient(700px 420px at 0 340px,rgba(73,102,47,.16),transparent 60%),var(--cream);
   color:var(--ink);font-size:16px;line-height:1.65;overflow-x:hidden;font-variant-numeric:tabular-nums;
@@ -38,7 +38,7 @@ label{font-weight:700;font-size:.92rem;display:block;margin-bottom:5px}
 .hero:before{content:"";position:absolute;inset:auto -90px -150px auto;width:430px;height:430px;border-radius:50%;border:54px solid rgba(246,201,69,.18);border-top-color:rgba(246,201,69,.55)}
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:28px;align-items:center}
 .eyebrow{display:inline-flex;gap:8px;align-items:center;background:rgba(255,248,232,.13);border:1px solid rgba(255,248,232,.35);padding:6px 12px;border-radius:999px;font-weight:800;color:var(--saffron2)}
-h1{font-family:Georgia,"Segoe UI",serif;font-size:clamp(2rem,5.4vw,4.3rem);line-height:1.15;margin:16px 0 12px}
+h1{font-family:inherit;letter-spacing:0;font-size:clamp(2rem,5.4vw,4.3rem);line-height:1.15;margin:16px 0 12px}
 h1 .gold{color:var(--saffron2)}
 .lead{font-size:clamp(1rem,2vw,1.22rem);color:#f3ead2;max-width:760px;margin:0}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
@@ -163,17 +163,31 @@ html[data-theme="dark"] .warn-note{background:#33290f;color:#f6ead0}
   .wrap{max-width:none;padding:0}.table-scroll{overflow:visible}table{min-width:0;font-size:12px}
   @page{size:A4 landscape;margin:12mm}
 }
+
+/* readability polish: Arabic font, contrast, wrapping, touch targets */
+body{font-size:16px}
+.badge{font-size:13px;line-height:1.5;white-space:normal;text-align:center}
+th{white-space:normal;line-height:1.5;overflow-wrap:anywhere}
+td{overflow-wrap:anywhere}
+td.num,th.num{overflow-wrap:normal}
+.kpi .label{font-size:14px}.kpi .hint{font-size:14px;line-height:1.6}
+.sub{line-height:1.75}
+section{scroll-margin-top:18px}
+.table-scroll{scrollbar-width:thin}
+button:active{transform:translateY(0)}
+::selection{background:#f6c945;color:#22331c}
+@media(max-width:520px){.badge{font-size:12.5px}.kpi .value{overflow-wrap:anywhere}th,td{padding:10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="topbar">
-    <div class="brand"><span class="mark" aria-hidden="true">◉</span><span>مطبخ الارقام<small>Recipe &amp; Menu Costing — v3 — 2026-12-28</small></span></div>
+    <div class="brand"><span class="mark" aria-hidden="true">◉</span><span>مطبخ الأرقام<small>Recipe and Menu Costing, version 3, 28/12/2026</small></span></div>
     <nav class="nav" aria-label="التنقل">
-      <a href="#dashboard">المؤشرات</a><a href="#dishes">الاطباق</a><a href="#builder">الوصفات</a>
-      <a href="#scenarios">السيناريوهات</a><a href="#combos">الكومبو والقنوات</a><a href="#snapshots">لقطات الهامش</a>
-      <a href="#period">النظري والفعلي</a><a href="#yieldTests">اختبارات العائد</a>
-      <a href="#checks">الفحوصات</a><a href="#guide">الدليل</a><a href="#data">البيانات</a>
+      <a href="#dashboard">المؤشرات</a><a href="#dishes">الأطباق</a><a href="#builder">الوصفات</a>
+      <a href="#scenarios">السيناريوهات</a><a href="#combos">الوجبات المجمعة وطرق البيع</a><a href="#snapshots">سجلات الهامش المؤرخة</a>
+      <a href="#period">التكلفة المتوقعة والفعلية</a><a href="#yieldTests">اختبارات نسبة الاستفادة</a>
+      <a href="#checks">فحوص التوازن</a><a href="#guide">الدليل</a><a href="#data">البيانات</a>
       <button class="btn-ghost btn-small" id="btnTheme" type="button" aria-pressed="false">الوضع الليلي</button>
       <a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">Portfolio</a>
       <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">GitHub</a>
@@ -183,65 +197,65 @@ html[data-theme="dark"] .warn-note{background:#33290f;color:#f6ead0}
   <div class="hero">
     <div class="hero-grid">
       <div>
-        <span class="eyebrow">● <span id="modeBadge">بداية فارغة</span> — v3 بتاريخ 2026-12-28</span>
+        <span class="eyebrow">● <span id="modeBadge">بداية فارغة</span> الإصدار 3 بتاريخ 28/12/2026</span>
         <h1>تكلفة الوصفة<br>وهندسة <span class="gold">القائمة</span></h1>
-        <p class="lead">من مكون واحد بسعر معروف، الى تكلفة طبق كاملة بعد الهالك والتغليف، ووصفات فرعية، وكومبو وقنوات توصيل ولقطات هامش، وتصنيف نجوم وخيول شغل والغاز وكلاب داخل كل فئة بحدود واضحة، ومقارنة النظري من الوصفات بالفعلي من المخزون، واختبارات عائد تقيس الهالك الحقيقي — قبل ما تغير سعر البيع.</p>
+        <p class="lead">ابدأ من مكون واحد بسعر شراء معروف، واحسب تكلفة الطبق كاملة بعد حساب الهالك والتغليف. أنشئ وصفات فرعية للتحضيرات، ووجبات مجمعة بسعر واحد، وقارن هامش الطبق بين طرق البيع والتوصيل، واحفظ سجلات هامش مؤرخة، وصنف أطباق كل فئة حسب شعبيتها وهامشها بحدود واضحة، وقارن التكلفة المتوقعة من الوصفات بالتكلفة الفعلية من المخزون، وقس نسبة الاستفادة الحقيقية بعد التحضير، وكل ذلك قبل أن تغير سعر البيع.</p>
         <div class="hero-actions">
-          <button class="btn-gold" onclick="document.getElementById('dishes').scrollIntoView({behavior:'smooth'})">استكشف الاطباق</button>
-          <button class="btn-cream" id="btnLoadSampleTop">تحميل SAMPLE الاختيارية</button>
+          <button class="btn-gold" onclick="document.getElementById('dishes').scrollIntoView({behavior:'smooth'})">استكشف الأطباق</button>
+          <button class="btn-cream" id="btnLoadSampleTop">تحميل بيانات SAMPLE التجريبية</button>
           <button class="btn-cream" id="btnExcelTop">تصدير Excel</button>
           <button class="btn-cream" id="btnPrintTop">طباعة / PDF</button>
         </div>
       </div>
       <aside class="plate-card" aria-label="ملخص الطبق">
-        <div class="plate"><div class="plate-inner"><span>متوسط تكلفة الطعام المرجح</span><b id="plateFood">—</b><span>هدف عملي شائع: حول 30%</span></div></div>
+        <div class="plate"><div class="plate-inner"><span>متوسط تكلفة الطعام المرجح</span><b id="plateFood">—</b><span>هدف عملي شائع: حوالي 30%</span></div></div>
         <ul>
-          <li>الكمية الصافية ÷ (1 − نسبة الهالك) = الكمية الاجمالية المطلوب شراؤها.</li>
-          <li>تكلفة الطبق = مجموع بنود الوصفة ÷ عدد الحصص الناتجة، والتغليف يضاف بعدها.</li>
-          <li>التصنيف داخل كل فئة: حد شعبية 70% من الحصة المتساوية، وخط هامش مرجح بالمبيعات. الاجور غير داخلة.</li>
-          <li>النظري من الوصفات مقابل الفعلي من المخزون يكشف الفرق المفسر وغير المفسر.</li>
+          <li>الكمية الصافية مقسومة على (1 ناقص نسبة الهالك) تساوي الكمية الإجمالية المطلوب شراؤها.</li>
+          <li>تكلفة الطبق تساوي مجموع بنود الوصفة مقسوما على عدد الحصص الناتجة، ثم تضاف تكلفة التغليف بعد ذلك.</li>
+          <li>تصنيف الأطباق يتم داخل كل فئة على حدة: حد الشعبية 70% من الحصة المتساوية، ومتوسط هامش الفئة مرجح بالمبيعات. الأجور غير داخلة في الهامش.</li>
+          <li>مقارنة التكلفة المتوقعة من الوصفات بالتكلفة الفعلية من المخزون توضح الجزء الموضح بسجل الهالك والجزء غير الموضح.</li>
         </ul>
       </aside>
     </div>
   </div>
 
-  <div class="sample-banner" id="modeBanner">البداية فارغة للمستخدم الجديد. حمل بيانات SAMPLE الاختيارية الموسومة للتجربة، او ابدا بمكوناتك واطباقك. بياناتك المحفوظة من النسخة السابقة في هذا المتصفح تبقى كما هي وتترقى تلقائيا.</div>
+  <div class="sample-banner" id="modeBanner">يبدأ المستخدم الجديد بصفحة فارغة. حمل بيانات SAMPLE التجريبية الموضحة للتجربة، أو ابدأ بمكوناتك وأطباقك. بياناتك المحفوظة من النسخة السابقة في هذا المتصفح تبقى كما هي ويتم تحديثها تلقائيا. كل التواريخ هنا بصيغة يوم/شهر/سنة.</div>
 
   <section id="dashboard">
-    <div class="section-head"><div><h2>لوحة المؤشرات</h2><p class="sub">تتحدث فورا مع اي تعديل في المكونات او الوصفات او بنودها. الوصفات الفرعية لا تدخل في مؤشرات القائمة.</p></div></div>
+    <div class="section-head"><div><h2>لوحة المؤشرات</h2><p class="sub">تتحدث المؤشرات فورا مع أي تعديل في المكونات أو الوصفات أو بنودها. الوصفات الفرعية لا تدخل في مؤشرات القائمة لأنها تحضيرات وليست أطباقا تباع وحدها.</p></div></div>
     <div class="kpis" id="kpis"></div>
   </section>
 
   <section>
     <div class="grid3">
-      <div class="card"><h3>نسبة تكلفة الطعام لكل طبق</h3><p class="sub">الخط الاحمر = هدف 35% للتنبيه البصري.</p><div class="chart-box" id="foodChart"></div></div>
-      <div class="card"><h3>مصفوفة هندسة القائمة</h3><p class="sub">المحور الافقي: حصة الطبق من مبيعات فئته % • الراسي: هامش الطبق (ج.م). كل فئة لها حد شعبية وخط هامش خاص بها، لذلك لا توجد خطوط واحدة لكل القائمة. الاجور غير داخلة في الهامش.</p><div class="chart-box" id="matrixChart"></div>
-        <div class="legend"><span><i class="dot" style="background:#e8a90c"></i>نجوم</span><span><i class="dot" style="background:#49662f"></i>خيول شغل</span><span><i class="dot" style="background:#315f8f"></i>الغاز</span><span><i class="dot" style="background:#b3402a"></i>كلاب</span></div></div>
-      <div class="card"><h3>توزيع التصنيف</h3><p class="sub">نجوم / خيول شغل / الغاز / كلاب داخل كل فئة. الفئة اقل من 3 اطباق حكمها ضعيف.</p><div class="donut-wrap"><div class="donut" id="donut"><div class="donut-hole" id="donutHole">—</div></div><div class="legend" id="donutLegend" style="flex-direction:column;align-items:flex-start"></div></div></div>
+      <div class="card"><h3>نسبة تكلفة الطعام لكل طبق</h3><p class="sub">الخط الأحمر عند 35% للتنبيه البصري فقط.</p><div class="chart-box" id="foodChart"></div></div>
+      <div class="card"><h3>رسم تصنيف أطباق القائمة</h3><p class="sub">المحور الأفقي هو حصة الطبق من مبيعات فئته بالنسبة المئوية، والمحور الرأسي هو هامش الطبق بالجنيه. لكل فئة حد شعبية ومتوسط هامش خاص بها، لذلك لا توجد خطوط واحدة لكل القائمة. الأجور غير داخلة في الهامش.</p><div class="chart-box" id="matrixChart"></div>
+        <div class="legend"><span><i class="dot" style="background:#e8a90c"></i>نجم: شعبي وعالي الهامش</span><span><i class="dot" style="background:#49662f"></i>شعبي منخفض الهامش</span><span><i class="dot" style="background:#315f8f"></i>غير شعبي عالي الهامش</span><span><i class="dot" style="background:#b3402a"></i>ضعيف الأداء</span></div></div>
+      <div class="card"><h3>توزيع التصنيف</h3><p class="sub">تصنيف الأطباق داخل كل فئة حسب الشعبية والهامش. إذا كانت الفئة أقل من 3 أطباق فالنتيجة غير مؤكدة لقلة عدد الأطباق.</p><div class="donut-wrap"><div class="donut" id="donut"><div class="donut-hole" id="donutHole">—</div></div><div class="legend" id="donutLegend" style="flex-direction:column;align-items:flex-start"></div></div></div>
     </div>
   </section>
 
   <section id="dishes">
-    <div class="section-head"><div><h2>الاطباق والتكلفة والهامش</h2><p class="sub">ابحث وفلتر ورتب. «تعديل» ينقل الطبق لنموذج الوصفة بالاسفل. تكلفة الطعام من المكونات فقط، والهامش بعد التغليف عمود مستقل.</p></div></div>
+    <div class="section-head"><div><h2>الأطباق والتكلفة والهامش</h2><p class="sub">ابحث وصف النتائج ورتبها. زر تعديل ينقل الطبق إلى نموذج الوصفة في الأسفل. نسبة تكلفة الطعام محسوبة من المكونات فقط، والهامش بعد التغليف له عمود مستقل.</p></div></div>
     <div class="card" style="margin-bottom:14px"><div class="controls">
-      <div><label for="fSearch">بحث بالاسم او الفئة</label><input id="fSearch" type="search" placeholder="مثال: برجر / رئيسي"></div>
+      <div><label for="fSearch">البحث بالاسم أو الفئة</label><input id="fSearch" type="search" placeholder="مثال: برجر / رئيسي"></div>
       <div><label for="fCategory">الفئة</label><select id="fCategory"><option value="">كل الفئات</option></select></div>
-      <div><label for="fClass">التصنيف</label><select id="fClass"><option value="">كل التصنيفات</option><option value="star">نجوم</option><option value="plow">خيول شغل</option><option value="puzzle">الغاز</option><option value="dog">كلاب</option></select></div>
-      <div><label for="fMaxFood">اقصى تكلفة طعام %</label><select id="fMaxFood"><option value="999">بدون حد</option><option value="30">حتى 30%</option><option value="35">حتى 35%</option><option value="40">حتى 40%</option><option value="45">حتى 45%</option></select></div>
-      <div><label for="fSort">الترتيب</label><select id="fSort"><option value="sold">الاكثر مبيعا</option><option value="margin">اعلى هامش</option><option value="food">اقل تكلفة طعام</option><option value="profit">اعلى ربح فترة</option><option value="name">الاسم</option></select></div>
+      <div><label for="fClass">التصنيف</label><select id="fClass"><option value="">كل التصنيفات</option><option value="star">نجم: شعبي وعالي الهامش</option><option value="plow">شعبي منخفض الهامش</option><option value="puzzle">غير شعبي عالي الهامش</option><option value="dog">ضعيف الأداء</option></select></div>
+      <div><label for="fMaxFood">أقصى نسبة لتكلفة الطعام</label><select id="fMaxFood"><option value="999">بدون حد</option><option value="30">حتى 30%</option><option value="35">حتى 35%</option><option value="40">حتى 40%</option><option value="45">حتى 45%</option></select></div>
+      <div><label for="fSort">الترتيب</label><select id="fSort"><option value="sold">الأكثر مبيعا</option><option value="margin">أعلى هامش</option><option value="food">أقل نسبة تكلفة طعام</option><option value="profit">أعلى ربح في الفترة</option><option value="name">الاسم</option></select></div>
     </div></div>
-    <div class="table-scroll"><table aria-label="جدول الاطباق"><thead><tr>
-      <th>الطبق</th><th>الفئة</th><th>سعر البيع</th><th>تكلفة مكونات</th><th>تغليف</th><th>تكلفة شاملة</th><th>تكلفة الطعام %</th><th>هامش الطبق</th><th>هامش بعد التغليف</th><th>وحدات مباعة</th><th>حصة الفئة وحد الشعبية</th><th>خط هامش الفئة</th><th>ربح الفترة</th><th>التصنيف والاجراء</th><th>اجراء</th>
+    <div class="table-scroll"><table aria-label="جدول الأطباق"><thead><tr>
+      <th>الطبق</th><th>الفئة</th><th>سعر البيع</th><th>تكلفة المكونات</th><th>تكلفة التغليف</th><th>التكلفة شاملة التغليف</th><th>نسبة تكلفة الطعام %</th><th>هامش الطبق قبل التغليف</th><th>هامش الطبق بعد التغليف</th><th>الوحدات المباعة</th><th>حصة الطبق من مبيعات فئته وحد الشعبية</th><th>متوسط هامش الفئة المرجح بالمبيعات</th><th>ربح الفترة قبل الأجور</th><th>تصنيف الطبق والإجراء المقترح</th><th>إجراء</th>
     </tr></thead><tbody id="dishRows"></tbody></table></div>
     <p class="sub" id="dishCount"></p>
   </section>
 
   <section id="builder">
-    <div class="section-head"><div><h2>بناء الوصفات (BOM) والوصفات الفرعية</h2><p class="sub">اختر طبقا او وصفة فرعية لعرض بنودها. البند اما مكون او وصفة فرعية بعدد حصص منها، والدورات ممنوعة.</p></div>
+    <div class="section-head"><div><h2>بنود الوصفات والوصفات الفرعية</h2><p class="sub">اختر طبقا أو وصفة فرعية لعرض بنودها. بنود الوصفة هي مكونات الطبق وكمياتها، والبند إما مكون أو وصفة فرعية بعدد حصص منها. لا يجوز أن تحتوي وصفة نفسها بشكل مباشر أو غير مباشر.</p></div>
       <div style="min-width:min(320px,100%)"><label for="selRecipe">الوصفة المعروضة</label><select id="selRecipe"></select></div></div>
     <div class="card" id="bomSummary" style="margin-bottom:14px"></div>
     <div class="table-scroll"><table aria-label="بنود الوصفة"><thead><tr>
-      <th>البند</th><th>النوع</th><th>الوحدة</th><th>كمية صافية</th><th>هالك %</th><th>كمية اجمالية</th><th>تكلفة الوحدة</th><th>تكلفة البند</th><th>حصة من التكلفة</th><th>اجراء</th>
+      <th>البند</th><th>النوع</th><th>الوحدة</th><th>الكمية الصافية</th><th>نسبة الهالك %</th><th>الكمية الإجمالية المطلوب شراؤها</th><th>تكلفة الوحدة</th><th>تكلفة البند</th><th>حصة البند من التكلفة</th><th>إجراء</th>
     </tr></thead><tbody id="bomRows"></tbody></table></div>
   </section>
 
@@ -249,183 +263,183 @@ html[data-theme="dark"] .warn-note{background:#33290f;color:#f6ead0}
     <div class="grid3">
       <div class="card form-card"><h3 id="ingFormTitle">مكون جديد</h3>
         <form id="ingForm"><input type="hidden" id="ingId"><div class="form-grid">
-          <div class="full"><label for="ingCode">كود المكون (اتركه فارغا للتوليد)</label><input id="ingCode" placeholder="I18"></div>
+          <div class="full"><label for="ingCode">كود المكون، اتركه فارغا ليتم إنشاؤه تلقائيا</label><input id="ingCode" placeholder="I18"></div>
           <div class="full"><label for="ingName">اسم المكون *</label><input id="ingName" required placeholder="مثال: صدور دجاج"></div>
-          <div><label for="ingCategory">الفئة</label><input id="ingCategory" placeholder="لحوم / خضار / البان"></div>
+          <div><label for="ingCategory">الفئة</label><input id="ingCategory" placeholder="لحوم / خضار / ألبان"></div>
           <div><label for="ingUnit">الوحدة</label><select id="ingUnit"><option>كجم</option><option>لتر</option><option>قطعة</option><option>عبوة</option><option>حصة</option></select></div>
           <div class="full"><label for="ingCost">تكلفة الوحدة (ج.م) *</label><input id="ingCost" type="number" min="0" step="0.01" required placeholder="185"></div>
-        </div><div class="actions"><button class="btn-olive" type="submit">حفظ المكون</button><button class="btn-ghost" type="button" id="ingCancel">الغاء التعديل</button></div></form>
+        </div><div class="actions"><button class="btn-olive" type="submit">حفظ المكون</button><button class="btn-ghost" type="button" id="ingCancel">إلغاء التعديل</button></div></form>
       </div>
       <div class="card form-card"><h3 id="recFormTitle">وصفة / طبق جديد</h3>
         <form id="recForm"><input type="hidden" id="recId"><div class="form-grid">
-          <div class="full"><label for="recCode">كود الوصفة (اتركه فارغا للتوليد)</label><input id="recCode" placeholder="R10"></div>
-          <div class="full"><label for="recName">اسم الطبق او الوصفة الفرعية *</label><input id="recName" required placeholder="مثال: دجاج مقرمش او صوص خاص محضر"></div>
+          <div class="full"><label for="recCode">كود الوصفة، اتركه فارغا ليتم إنشاؤه تلقائيا</label><input id="recCode" placeholder="R10"></div>
+          <div class="full"><label for="recName">اسم الطبق أو الوصفة الفرعية *</label><input id="recName" required placeholder="مثال: دجاج مقرمش أو صوص خاص محضر"></div>
           <div><label for="recKind">النوع</label><select id="recKind"><option value="dish">طبق في القائمة</option><option value="sub">وصفة فرعية (تحضير)</option></select></div>
           <div><label for="recCategory">الفئة</label><input id="recCategory" placeholder="رئيسي / جانبي / حلو / تحضيرات"></div>
-          <div><label for="recPortions">حصص ناتجة (Yield) *</label><input id="recPortions" type="number" min="0.01" step="any" value="1" required></div>
+          <div><label for="recPortions">عدد الحصص الناتجة من الدفعة *</label><input id="recPortions" type="number" min="0.01" step="any" value="1" required></div>
           <div><label for="recPrice">سعر البيع (ج.م) للطبق *</label><input id="recPrice" type="number" min="0" step="0.01" value="0" required placeholder="195"></div>
-          <div><label for="recPackaging">تكلفة تغليف للطبق (ج.م)</label><input id="recPackaging" type="number" min="0" step="0.01" value="0"></div>
-          <div><label for="recSold">وحدات مباعة بالفترة</label><input id="recSold" type="number" min="0" step="1" value="0"></div>
-        </div><div class="actions"><button class="btn-olive" type="submit">حفظ الوصفة</button><button class="btn-ghost" type="button" id="recCancel">الغاء التعديل</button></div></form>
-        <p class="note">الوصفة الفرعية سعرها صفر ولا تدخل القائمة. تكلفتها للحصة تدخل كبند في اي طبق يستخدمها.</p>
+          <div><label for="recPackaging">تكلفة التغليف للطبق الواحد (ج.م)</label><input id="recPackaging" type="number" min="0" step="0.01" value="0"></div>
+          <div><label for="recSold">الوحدات المباعة في الفترة</label><input id="recSold" type="number" min="0" step="1" value="0"></div>
+        </div><div class="actions"><button class="btn-olive" type="submit">حفظ الوصفة</button><button class="btn-ghost" type="button" id="recCancel">إلغاء التعديل</button></div></form>
+        <p class="note">الوصفة الفرعية تحضير داخلي، فسعر بيعها صفر ولا تدخل في القائمة. تكلفة الحصة منها تدخل كبند في أي طبق يستخدمها.</p>
       </div>
       <div class="card form-card"><h3 id="lineFormTitle">بند وصفة جديد</h3>
         <form id="lineForm"><input type="hidden" id="lineId"><div class="form-grid">
           <div class="full"><label for="lineRecipe">الوصفة *</label><select id="lineRecipe" required></select></div>
           <div class="full"><label for="lineRefType">نوع البند *</label><select id="lineRefType"><option value="ingredient">مكون</option><option value="subrecipe">وصفة فرعية</option></select></div>
-          <div class="full"><label for="lineIngredient">المكون او الوصفة الفرعية *</label><select id="lineIngredient" required></select></div>
-          <div><label for="lineQty">كمية صافية *</label><input id="lineQty" type="number" min="0.0001" step="any" required placeholder="0.22"></div>
-          <div><label for="lineWaste">هالك / فقد % (0 الى 95)</label><input id="lineWaste" type="number" min="0" max="95" step="0.1" value="0"></div>
-        </div><div class="actions"><button class="btn-olive" type="submit">حفظ البند</button><button class="btn-ghost" type="button" id="lineCancel">الغاء التعديل</button></div></form>
-        <p class="note">للوصفة الفرعية الكمية بعدد الحصص منها. لو البند يعمل دورة (وصفة تحتوي نفسها بشكل مباشر او غير مباشر) يرفض الحفظ.</p>
+          <div class="full"><label for="lineIngredient">المكون أو الوصفة الفرعية *</label><select id="lineIngredient" required></select></div>
+          <div><label for="lineQty">الكمية الصافية *</label><input id="lineQty" type="number" min="0.0001" step="any" required placeholder="0.22"></div>
+          <div><label for="lineWaste">نسبة الهالك أو الفقد %، من 0 إلى 95</label><input id="lineWaste" type="number" min="0" max="95" step="0.1" value="0"></div>
+        </div><div class="actions"><button class="btn-olive" type="submit">حفظ البند</button><button class="btn-ghost" type="button" id="lineCancel">إلغاء التعديل</button></div></form>
+        <p class="note">إذا كان البند وصفة فرعية فالكمية بعدد الحصص منها. إذا كان البند سيجعل الوصفة تحتوي نفسها بشكل مباشر أو غير مباشر فلن يتم الحفظ.</p>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="section-head"><div><h2>المكونات وتكلفة الوحدة</h2><p class="sub">تعديل سعر مكون واحد يعيد تسعير كل طبق يستخدمه فورا، بما فيه عبر الوصفات الفرعية.</p></div></div>
+    <div class="section-head"><div><h2>المكونات وتكلفة الوحدة</h2><p class="sub">تعديل تكلفة مكون واحد يعيد حساب تكلفة كل طبق يستخدمه فورا، بما في ذلك الأطباق التي تستخدمه عن طريق وصفة فرعية.</p></div></div>
     <div class="table-scroll"><table aria-label="جدول المكونات"><thead><tr>
-      <th>الكود</th><th>المكون</th><th>الفئة</th><th>الوحدة</th><th>تكلفة الوحدة</th><th>مستخدم في (وصفة)</th><th>اجراء</th>
+      <th>الكود</th><th>المكون</th><th>الفئة</th><th>الوحدة</th><th>تكلفة الوحدة</th><th>عدد الوصفات التي تستخدمه</th><th>إجراء</th>
     </tr></thead><tbody id="ingRows"></tbody></table></div>
   </section>
 
   <section id="yieldTests">
-    <div class="section-head"><div><h2>اختبارات العائد: قبل التحضير وبعده</h2><p class="sub">اوزن المكون قبل التقليم والتحضير وبعده. العائد = بعد ÷ قبل، والهالك المقترح = 100 − العائد، وتكلفة وحدة بعد التحضير = التكلفة ÷ العائد. كرر الاختبار اكثر من مرة قبل تغيير هالك الوصفات.</p></div></div>
-    <div class="card form-card" style="margin-bottom:14px"><h3>اختبار عائد جديد</h3>
+    <div class="section-head"><div><h2>اختبارات نسبة الاستفادة: قبل التحضير وبعده</h2><p class="sub">زن المكون قبل التقليم والتحضير ثم زنه بعدهما. نسبة الاستفادة تساوي كمية ما بعد التحضير مقسومة على كمية ما قبل التحضير، ونسبة الهالك المقترحة تساوي 100 ناقص نسبة الاستفادة، وتكلفة الوحدة بعد التحضير تساوي تكلفة الوحدة مقسومة على نسبة الاستفادة. كرر الاختبار أكثر من مرة قبل تغيير نسبة الهالك في الوصفات.</p></div></div>
+    <div class="card form-card" style="margin-bottom:14px"><h3>اختبار نسبة استفادة جديد</h3>
       <form id="yieldForm"><div class="form-grid">
         <div><label for="yieldIngredient">المكون *</label><select id="yieldIngredient" required></select></div>
         <div><label for="yieldDate">التاريخ *</label><input id="yieldDate" type="date" required></div>
-        <div><label for="yieldAp">كمية قبل التحضير *</label><input id="yieldAp" type="number" min="0.0001" step="any" required placeholder="10"></div>
-        <div><label for="yieldEp">كمية بعد التحضير *</label><input id="yieldEp" type="number" min="0.0001" step="any" required placeholder="8.2"></div>
-        <div><label for="yieldTester">القائم بالاختبار</label><input id="yieldTester" placeholder="اسم الشيف او المسؤول"></div>
-      </div><div class="actions"><button class="btn-olive" type="submit">حفظ اختبار العائد</button></div></form>
-      <p class="note">بعد التحضير لا يزيد عن قبل التحضير. زر تطبيق الهالك المقترح يحدث هالك كل بنود الوصفات التي تستخدم هذا المكون مباشرة، بعد تاكيدك، وبحد اقصى 95%.</p></div>
-    <div class="table-scroll"><table aria-label="جدول اختبارات العائد"><thead><tr>
-      <th>التاريخ</th><th>المكون</th><th>قبل التحضير</th><th>بعد التحضير</th><th>العائد %</th><th>هالك مقترح %</th><th>تكلفة وحدة بعد التحضير</th><th>القائم بالاختبار</th><th>اجراء</th>
+        <div><label for="yieldAp">الكمية قبل التحضير *</label><input id="yieldAp" type="number" min="0.0001" step="any" required placeholder="10"></div>
+        <div><label for="yieldEp">الكمية بعد التحضير *</label><input id="yieldEp" type="number" min="0.0001" step="any" required placeholder="8.2"></div>
+        <div><label for="yieldTester">القائم بالاختبار</label><input id="yieldTester" placeholder="اسم الشيف أو المسؤول"></div>
+      </div><div class="actions"><button class="btn-olive" type="submit">حفظ اختبار نسبة الاستفادة</button></div></form>
+      <p class="note">كمية ما بعد التحضير لا تزيد عن كمية ما قبل التحضير. زر تطبيق نسبة الهالك المقترحة يحدث نسبة الهالك في كل بنود الوصفات التي تستخدم هذا المكون مباشرة، بعد تأكيدك، وبحد أقصى 95%.</p></div>
+    <div class="table-scroll"><table aria-label="جدول اختبارات نسبة الاستفادة"><thead><tr>
+      <th>التاريخ</th><th>المكون</th><th>الكمية قبل التحضير</th><th>الكمية بعد التحضير</th><th>نسبة الاستفادة %</th><th>نسبة الهالك المقترحة %</th><th>تكلفة وحدة بعد التحضير</th><th>القائم بالاختبار</th><th>إجراء</th>
     </tr></thead><tbody id="yieldRows"></tbody></table></div>
   </section>
 
   <section id="scenarios">
-    <div class="section-head"><div><h2>سيناريوهات الاسعار والحساسية</h2><p class="sub">تضخم عام للمكونات، وصدمة اضافية لمكون محدد، وتغيير سعر بيع — بدون لمس البيانات الاصلية.</p></div></div>
+    <div class="section-head"><div><h2>سيناريوهات تغير الأسعار</h2><p class="sub">جرب زيادة عامة في تكلفة المكونات، وزيادة إضافية مفاجئة في سعر مكون محدد، وتغيير سعر البيع، دون تغيير بياناتك الأصلية.</p></div></div>
     <div class="card">
       <div class="scenario-inputs">
-        <div><label for="scInfl">تضخم تكلفة المكونات: <b id="scInflVal">+10%</b></label>
+        <div><label for="scInfl">زيادة تكلفة المكونات عموما: <b id="scInflVal">+10%</b></label>
           <input id="scInfl" type="range" min="-30" max="60" step="1" value="10">
-          <input id="scInflNum" type="number" min="-90" max="300" step="1" value="10" aria-label="تضخم المكونات بالنسبة"></div>
-        <div><label for="scShockIng">صدمة مكون محدد (اضافية فوق التضخم العام)</label>
-          <select id="scShockIng"><option value="">بدون صدمة محددة</option></select>
-          <input id="scShockNum" type="number" min="-90" max="500" step="1" value="0" aria-label="نسبة صدمة المكون المحدد"></div>
+          <input id="scInflNum" type="number" min="-90" max="300" step="1" value="10" aria-label="نسبة زيادة تكلفة المكونات عموما"></div>
+        <div><label for="scShockIng">زيادة مفاجئة في سعر مكون محدد، تضاف فوق الزيادة العامة</label>
+          <select id="scShockIng"><option value="">دون مكون محدد</option></select>
+          <input id="scShockNum" type="number" min="-90" max="500" step="1" value="0" aria-label="نسبة الزيادة المفاجئة في سعر المكون المحدد"></div>
         <div><label for="scPrice">تغيير سعر البيع: <b id="scPriceVal">+5%</b></label>
           <input id="scPrice" type="range" min="-30" max="60" step="1" value="5">
           <input id="scPriceNum" type="number" min="-90" max="300" step="1" value="5" aria-label="تغيير سعر البيع بالنسبة"></div>
       </div>
       <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:16px" id="scenarioKpis"></div>
       <div class="table-scroll"><table aria-label="جدول السيناريو"><thead><tr>
-        <th>الطبق</th><th>تكلفة حالية</th><th>تكلفة سيناريو</th><th>سعر حالي</th><th>سعر سيناريو</th><th>تكلفة طعام سيناريو %</th><th>هامش سيناريو</th><th>تغير الهامش</th><th>سعر مقترح لهدف 32%</th>
+        <th>الطبق</th><th>التكلفة الحالية</th><th>التكلفة في السيناريو</th><th>سعر البيع الحالي</th><th>سعر البيع في السيناريو</th><th>نسبة تكلفة الطعام في السيناريو %</th><th>الهامش في السيناريو</th><th>تغير الهامش</th><th>سعر مقترح لهدف 32%</th>
       </tr></thead><tbody id="scenarioRows"></tbody></table></div>
-      <p class="note">السعر المقترح لهدف 32% = تكلفة السيناريو ÷ 0.32. هو نقطة بداية للنقاش، ليس قرارا تلقائيا: راع حساسية العميل والمنافسين وحجم الطبق. صدمة المكون المحدد تصل للاطباق التي تستخدمه مباشرة او عبر وصفة فرعية.</p>
+      <p class="note">السعر المقترح لتصبح نسبة تكلفة الطعام 32% يساوي تكلفة السيناريو مقسومة على 0.32. هذا السعر نقطة بداية للنقاش وليس قرارا تلقائيا، فراع حساسية العميل للسعر وأسعار المنافسين وحجم الطبق. الزيادة المفاجئة في سعر المكون المحدد تصل إلى الأطباق التي تستخدمه مباشرة أو عن طريق وصفة فرعية.</p>
     </div>
   </section>
 
   <section id="combos">
-    <div class="section-head"><div><h2>الكومبو وقنوات التوصيل</h2><p class="sub">الكومبو مجموعة اطباق بسعر واحد. هامش القناة = سعر البيع بعد العمولة − التكلفة الشاملة بالتغليف − تكلفة توصيل يتحملها المطعم للطلب.</p></div></div>
-    <div class="table-scroll" style="margin-bottom:14px"><table aria-label="جدول الكومبو"><thead><tr>
-      <th>الكومبو</th><th>الاطباق</th><th>مجموع اسعار الاطباق</th><th>سعر الكومبو</th><th>وفر العميل</th><th>تكلفة شاملة</th><th>هامش الكومبو</th><th>هامش %</th><th>مباع</th><th>ربح الفترة</th><th>اجراء</th>
+    <div class="section-head"><div><h2>الوجبات المجمعة وطرق البيع والتوصيل</h2><p class="sub">الوجبة المجمعة مجموعة أطباق تباع بسعر واحد. هامش طريقة البيع يساوي سعر البيع بعد خصم العمولة ناقص التكلفة شاملة التغليف ناقص تكلفة التوصيل للطلب التي يتحملها المطعم.</p></div></div>
+    <div class="table-scroll" style="margin-bottom:14px"><table aria-label="جدول الوجبات المجمعة"><thead><tr>
+      <th>الوجبة المجمعة</th><th>الأطباق</th><th>مجموع أسعار الأطباق</th><th>سعر الوجبة المجمعة</th><th>وفر العميل</th><th>تكلفة شاملة</th><th>هامش الوجبة المجمعة</th><th>هامش %</th><th>مباع</th><th>ربح الفترة</th><th>إجراء</th>
     </tr></thead><tbody id="comboRows"></tbody></table></div>
     <div class="grid3">
-      <div class="card form-card"><h3 id="comboFormTitle">كومبو جديد</h3>
+      <div class="card form-card"><h3 id="comboFormTitle">وجبة مجمعة جديدة</h3>
         <form id="comboForm"><input type="hidden" id="comboId"><div class="form-grid">
-          <div class="full"><label for="comboName">اسم الكومبو *</label><input id="comboName" required placeholder="مثال: كومبو برجر وبطاطس"></div>
-          <div><label for="comboPrice">سعر الكومبو (ج.م) *</label><input id="comboPrice" type="number" min="0.01" step="0.01" required></div>
-          <div><label for="comboSold">مباع بالفترة</label><input id="comboSold" type="number" min="0" step="1" value="0"></div>
-        </div><div class="actions"><button class="btn-olive" type="submit">حفظ الكومبو</button><button class="btn-ghost" type="button" id="comboCancel">الغاء التعديل</button></div></form>
+          <div class="full"><label for="comboName">اسم الوجبة المجمعة *</label><input id="comboName" required placeholder="مثال: وجبة برجر وبطاطس مجمعة"></div>
+          <div><label for="comboPrice">سعر الوجبة المجمعة (ج.م) *</label><input id="comboPrice" type="number" min="0.01" step="0.01" required></div>
+          <div><label for="comboSold">العدد المباع في الفترة</label><input id="comboSold" type="number" min="0" step="1" value="0"></div>
+        </div><div class="actions"><button class="btn-olive" type="submit">حفظ الوجبة المجمعة</button><button class="btn-ghost" type="button" id="comboCancel">إلغاء التعديل</button></div></form>
       </div>
-      <div class="card form-card"><h3>طبق داخل كومبو</h3>
+      <div class="card form-card"><h3>طبق داخل وجبة مجمعة</h3>
         <form id="comboItemForm"><div class="form-grid">
-          <div class="full"><label for="ciCombo">الكومبو *</label><select id="ciCombo" required></select></div>
+          <div class="full"><label for="ciCombo">الوجبة المجمعة *</label><select id="ciCombo" required></select></div>
           <div class="full"><label for="ciDish">الطبق *</label><select id="ciDish" required></select></div>
           <div><label for="ciQty">العدد *</label><input id="ciQty" type="number" min="0.01" step="any" value="1" required></div>
-        </div><div class="actions"><button class="btn-olive" type="submit">اضافة الطبق للكومبو</button></div></form>
-        <p class="note">اضافة نفس الطبق مرة ثانية تحدث عدده. حذف طبق من كومبو من جدول الكومبو.</p>
+        </div><div class="actions"><button class="btn-olive" type="submit">إضافة الطبق إلى الوجبة المجمعة</button></div></form>
+        <p class="note">إضافة الطبق نفسه مرة ثانية تحدث عدده داخل الوجبة المجمعة. لحذف طبق منها استخدم زر الحذف في جدول الوجبات المجمعة.</p>
       </div>
-      <div class="card form-card"><h3 id="channelFormTitle">قناة بيع / توصيل جديدة</h3>
+      <div class="card form-card"><h3 id="channelFormTitle">طريقة بيع وتوصيل جديدة</h3>
         <form id="channelForm"><input type="hidden" id="channelId"><div class="form-grid">
-          <div class="full"><label for="channelName">اسم القناة *</label><input id="channelName" required placeholder="مثال: تطبيق توصيل / صالة / توصيل خاص"></div>
-          <div><label for="channelCommission">عمولة % من سعر البيع</label><input id="channelCommission" type="number" min="0" max="100" step="0.1" value="0"></div>
-          <div><label for="channelFee">تكلفة توصيل للطلب يتحملها المطعم (ج.م)</label><input id="channelFee" type="number" min="0" step="0.01" value="0"></div>
-        </div><div class="actions"><button class="btn-olive" type="submit">حفظ القناة</button><button class="btn-ghost" type="button" id="channelCancel">الغاء التعديل</button></div></form>
+          <div class="full"><label for="channelName">اسم طريقة البيع والتوصيل *</label><input id="channelName" required placeholder="مثال: تطبيق توصيل / صالة / توصيل خاص"></div>
+          <div><label for="channelCommission">نسبة العمولة من سعر البيع %</label><input id="channelCommission" type="number" min="0" max="100" step="0.1" value="0"></div>
+          <div><label for="channelFee">تكلفة التوصيل للطلب التي يتحملها المطعم (ج.م)</label><input id="channelFee" type="number" min="0" step="0.01" value="0"></div>
+        </div><div class="actions"><button class="btn-olive" type="submit">حفظ طريقة البيع والتوصيل</button><button class="btn-ghost" type="button" id="channelCancel">إلغاء التعديل</button></div></form>
       </div>
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="section-head"><div><h3>هامش طبق واحد عبر القنوات</h3><p class="sub">اختر الطبق وقارن هامشه في الصالة والتطبيقات والتوصيل الخاص قبل اعتماد اي خصم.</p></div>
+      <div class="section-head"><div><h3>هامش طبق واحد في كل طريقة بيع</h3><p class="sub">اختر الطبق وقارن هامشه في الصالة وتطبيقات التوصيل والتوصيل الخاص قبل اعتماد أي خصم.</p></div>
       <div style="min-width:min(320px,100%)"><label for="selChannelDish">الطبق</label><select id="selChannelDish"></select></div></div>
-      <div class="table-scroll"><table aria-label="جدول قنوات التوصيل"><thead><tr>
-        <th>القناة</th><th>سعر البيع</th><th>عمولة %</th><th>قيمة العمولة</th><th>صافي ايراد</th><th>تكلفة شاملة</th><th>تكلفة توصيل</th><th>هامش القناة</th><th>هامش % من السعر</th><th>اجراء</th>
+      <div class="table-scroll"><table aria-label="جدول طرق البيع والتوصيل"><thead><tr>
+        <th>طريقة البيع والتوصيل</th><th>سعر البيع</th><th>نسبة العمولة %</th><th>قيمة العمولة</th><th>صافي الإيراد بعد العمولة</th><th>التكلفة شاملة التغليف</th><th>تكلفة التوصيل للطلب</th><th>هامش الطبق في هذه الطريقة</th><th>نسبة الهامش من سعر البيع %</th><th>إجراء</th>
       </tr></thead><tbody id="channelRows"></tbody></table></div>
     </div>
   </section>
 
   <section id="snapshots">
-    <div class="section-head"><div><h2>لقطات الهامش عبر الزمن</h2><p class="sub">احفظ لقطة مؤرخة لتكلفة وهامش كل طبق اليوم، وقارنها بالحالي بعد تغير اسعار الشراء.</p></div></div>
+    <div class="section-head"><div><h2>سجلات الهامش المؤرخة</h2><p class="sub">احفظ سجل هامش مؤرخا لتكلفة كل طبق وهامشه اليوم، وقارنه بالوضع الحالي بعد تغير أسعار الشراء.</p></div></div>
     <div class="card form-card" style="margin-bottom:14px"><div class="form-grid">
-      <div><label for="snapDate">تاريخ اللقطة</label><input id="snapDate" type="date"></div>
-      <div style="align-self:end"><button class="btn-olive" id="btnSnapshot" type="button">حفظ لقطة لكل الاطباق</button></div>
-    </div><p class="note">اللقطة تحفظ سعر وتكلفة مكونات وهامش وتكلفة طعام كل طبق كما هي لحظة الحفظ. حفظ لقطة بنفس التاريخ يستبدل لقطات ذلك التاريخ.</p></div>
-    <div class="table-scroll"><table aria-label="جدول لقطات الهامش"><thead><tr>
-      <th>التاريخ</th><th>الطبق</th><th>سعر اللقطة</th><th>تكلفة اللقطة</th><th>هامش اللقطة</th><th>طعام اللقطة %</th><th>تكلفة حالية</th><th>تغير التكلفة</th><th>هامش حالي</th><th>تغير الهامش</th><th>اجراء</th>
+      <div><label for="snapDate">تاريخ سجل الهامش</label><input id="snapDate" type="date"></div>
+      <div style="align-self:end"><button class="btn-olive" id="btnSnapshot" type="button">حفظ سجل هامش لكل الأطباق</button></div>
+    </div><p class="note">سجل الهامش يحفظ سعر بيع كل طبق وتكلفة مكوناته وهامشه ونسبة تكلفة طعامه كما هي لحظة الحفظ. حفظ سجل جديد بالتاريخ نفسه يستبدل سجلات ذلك التاريخ.</p></div>
+    <div class="table-scroll"><table aria-label="جدول سجلات الهامش المؤرخة"><thead><tr>
+      <th>التاريخ</th><th>الطبق</th><th>سعر البيع وقت التسجيل</th><th>تكلفة المكونات وقت التسجيل</th><th>الهامش وقت التسجيل</th><th>نسبة تكلفة الطعام وقت التسجيل %</th><th>التكلفة الحالية</th><th>تغير التكلفة</th><th>الهامش الحالي</th><th>تغير الهامش</th><th>إجراء</th>
     </tr></thead><tbody id="snapshotRows"></tbody></table></div>
   </section>
 
   <section id="period">
-    <div class="section-head"><div><h2>النظري مقابل الفعلي في الفترة</h2><p class="sub">النظري = مجموع تكلفة مكونات الاطباق المباعة من الوصفات، بلا تغليف وبلا اجور. الفعلي = مخزون اول الفترة + المشتريات − مخزون اخر الفترة. الفرق بينهما يفسر بسجل الهالك، وما يتبقى غير مفسر يحتاج تحقيقا هادئا في التسجيل والاستلام والتحضير والمرتجعات — لا اتهام لاحد من رقم واحد.</p></div></div>
+    <div class="section-head"><div><h2>التكلفة المتوقعة من الوصفات مقابل التكلفة الفعلية من المخزون</h2><p class="sub">التكلفة المتوقعة من الوصفات هي مجموع تكلفة مكونات الأطباق المباعة حسب وصفاتها، دون تغليف ودون أجور. التكلفة الفعلية من المخزون تساوي مخزون أول الفترة زائد المشتريات ناقص مخزون آخر الفترة. الفرق بينهما يوضح جزء منه سجل الهالك، وما يتبقى غير موضح يحتاج إلى مراجعة هادئة للتسجيل والاستلام والتحضير والمرتجعات، ولا يجوز اتهام أحد بناء على رقم واحد.</p></div></div>
     <div class="card form-card" style="margin-bottom:14px"><h3>بيانات الفترة</h3>
       <form id="periodForm"><div class="form-grid">
-        <div class="full"><label for="periodLabel">اسم الفترة</label><input id="periodLabel" placeholder="مثال: يناير — اربعة اسابيع"></div>
-        <div><label for="periodOpening">مخزون اول الفترة (ج.م)</label><input id="periodOpening" type="number" min="0" step="0.01" value="0"></div>
+        <div class="full"><label for="periodLabel">اسم الفترة</label><input id="periodLabel" placeholder="مثال: يناير، أربعة أسابيع"></div>
+        <div><label for="periodOpening">مخزون أول الفترة (ج.م)</label><input id="periodOpening" type="number" min="0" step="0.01" value="0"></div>
         <div><label for="periodPurchases">مشتريات الفترة (ج.م)</label><input id="periodPurchases" type="number" min="0" step="0.01" value="0"></div>
-        <div><label for="periodClosing">مخزون اخر الفترة (ج.م)</label><input id="periodClosing" type="number" min="0" step="0.01" value="0"></div>
-        <div><label for="periodRevenue">ايراد الفترة (ج.م) — صفر يعني استخدام ايراد الاطباق</label><input id="periodRevenue" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="periodClosing">مخزون آخر الفترة (ج.م)</label><input id="periodClosing" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="periodRevenue">إيراد الفترة (ج.م)، وإذا كتبت صفرا سيستخدم التطبيق إيراد الأطباق</label><input id="periodRevenue" type="number" min="0" step="0.01" value="0"></div>
       </div><div class="actions"><button class="btn-olive" type="submit">حفظ بيانات الفترة</button></div></form>
       <p class="note" id="periodRevenueNote"></p></div>
     <div class="kpis" id="periodKpis" style="margin-bottom:14px"></div>
     <p class="warn-note" id="periodVerdict" aria-live="polite"></p>
-    <div class="card form-card" style="margin:14px 0"><h3>سجل هالك مفسر جديد</h3>
+    <div class="card form-card" style="margin:14px 0"><h3>سجل هالك جديد موضح سببه</h3>
       <form id="wasteForm"><div class="form-grid">
         <div><label for="wasteDate">التاريخ *</label><input id="wasteDate" type="date" required></div>
-        <div><label for="wasteReason">السبب *</label><select id="wasteReason" required></select></div>
-        <div><label for="wasteValue">القيمة (ج.م) *</label><input id="wasteValue" type="number" min="0" step="0.01" required></div>
-        <div><label for="wasteOwner">المسؤول</label><input id="wasteOwner" placeholder="اسم او قسم"></div>
-        <div class="full"><label for="wasteNote">ملحوظة</label><input id="wasteNote" placeholder="ماذا حدث بالضبط؟"></div>
-      </div><div class="actions"><button class="btn-olive" type="submit">اضافة للسجل</button></div></form></div>
+        <div><label for="wasteReason">سبب الهالك *</label><select id="wasteReason" required></select></div>
+        <div><label for="wasteValue">قيمة الهالك (ج.م) *</label><input id="wasteValue" type="number" min="0" step="0.01" required></div>
+        <div><label for="wasteOwner">المسؤول</label><input id="wasteOwner" placeholder="اسم المسؤول أو القسم"></div>
+        <div class="full"><label for="wasteNote">ملاحظة</label><input id="wasteNote" placeholder="ماذا حدث بالضبط؟"></div>
+      </div><div class="actions"><button class="btn-olive" type="submit">إضافة إلى سجل الهالك</button></div></form></div>
     <div class="table-scroll"><table aria-label="جدول سجل الهالك"><thead><tr>
-      <th>التاريخ</th><th>السبب</th><th>القيمة</th><th>المسؤول</th><th>ملحوظة</th><th>اجراء</th>
+      <th>التاريخ</th><th>السبب</th><th>القيمة</th><th>المسؤول</th><th>ملاحظة</th><th>إجراء</th>
     </tr></thead><tbody id="wasteRows"></tbody></table></div>
   </section>
 
   <section id="checks">
-    <div class="section-head"><div><h2>فحوصات صفر فرق</h2><p class="sub">لو اي فحص احمر، لا تعتمد الارقام حتى تعرف السبب.</p></div></div>
+    <div class="section-head"><div><h2>فحوص التوازن</h2><p class="sub">إذا ظهر أي فحص باللون الأحمر فلا تعتمد الأرقام حتى تعرف سبب الفرق وتصلحه.</p></div></div>
     <div class="checks" id="checksBox"></div>
   </section>
 
   <section id="data" class="no-print">
     <div class="card"><h3>البيانات: استيراد وتصدير ونسخ احتياطي</h3>
-      <p class="sub">الاستيراد Excel ‏(xlsx/xls) او CSV بصيغة موحدة بعناوين عربية او انجليزية. الانواع في عمود type: ‏ingredient / recipe / line / combo / combo_line / channel / snapshot / period / waste / yield. تظهر معاينة واخطاء مرقمة بالصف، والصفوف الخاطئة تتخطى، ولا يطبق شيء قبل التاكيد. الاستيراد يستبدل البيانات الحالية. تصدير Excel منسق يعمل محليا بلا مكتبات خارجية وفيه شيت بيانات موحدة قابل لاعادة الاستيراد. البيانات تحفظ في متصفحك فقط.</p>
+      <p class="sub">يمكنك استيراد ملف Excel بصيغة xlsx أو xls أو ملف CSV بالصيغة الموحدة، بعناوين أعمدة عربية أو إنجليزية. عمود نوع السجل يحدد نوع كل صف: مكون أو وصفة أو بند وصفة أو وجبة مجمعة أو بند وجبة مجمعة أو طريقة بيع أو سجل هامش أو فترة أو سجل هالك أو اختبار نسبة الاستفادة. تقبل التواريخ بصيغة يوم/شهر/سنة أو سنة-شهر-يوم أو كخلية تاريخ حقيقية في Excel أو كرقم تسلسلي منه. تظهر معاينة أولا مع أخطاء مرقمة برقم الصف، وتتخطى الصفوف غير الصحيحة، ولا تتم إضافة أي بيانات قبل أن تؤكد الاستيراد. الاستيراد يستبدل البيانات الحالية. تصدير Excel تقرير منسق يعمل محليا دون مكتبات خارجية، وأول ورقة عمل فيه اسمها بيانات للاستيراد ويمكن إعادة استيرادها بالمجاميع نفسها، وتواريخه خلايا تاريخ حقيقية منسقة بصيغة dd/mm/yyyy. ملف CSV المصدر تواريخه بصيغة يوم/شهر/سنة. بياناتك تحفظ في متصفحك فقط.</p>
       <div class="actions">
         <button class="btn-olive" id="btnExcel">تصدير Excel منسق (.xls)</button>
-        <button class="btn-ghost" id="btnExport">تصدير CSV كامل</button>
+        <button class="btn-ghost" id="btnExport">تصدير CSV فيه كل السجلات</button>
         <button class="btn-ghost" id="btnImport">استيراد Excel / CSV</button>
         <input type="file" id="fileImport" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         <button class="btn-ghost" id="btnBackup">نسخة JSON احتياطية</button>
         <button class="btn-ghost" id="btnRestore">استعادة نسخة JSON</button>
         <input type="file" id="fileRestore" accept=".json,application/json" hidden>
         <button class="btn-ghost" id="btnPrint">طباعة / PDF</button>
-        <button class="btn-ghost" id="btnReset">تحميل بيانات SAMPLE الاختيارية</button>
+        <button class="btn-ghost" id="btnReset">تحميل بيانات SAMPLE التجريبية</button>
         <button class="btn-red" id="btnClear">مسح كل البيانات</button>
       </div>
       <div class="preview-box" id="importPreview" aria-live="polite"></div>
       <div class="actions" id="importActions" hidden>
         <button class="btn-olive" id="btnApplyImport" type="button">تطبيق الاستيراد</button>
-        <button class="btn-ghost" id="btnCancelImport" type="button">الغاء الاستيراد</button>
+        <button class="btn-ghost" id="btnCancelImport" type="button">إلغاء الاستيراد</button>
       </div>
     </div>
   </section>
@@ -433,45 +447,45 @@ html[data-theme="dark"] .warn-note{background:#33290f;color:#f6ead0}
   <section id="guide">
     <div class="card"><h2>دليل الاستخدام</h2>
       <ol class="guide-list">
-        <li>ابدأ فارغا واضف مكوناتك، او حمل SAMPLE الاختيارية الموسومة للتجربة ثم امسحها قبل الشغل الحقيقي. بيانات النسخة السابقة المحفوظة في المتصفح تبقى وتترقى تلقائيا.</li>
-        <li>المكون: كود فريد واسم ووحدة وتكلفة وحدة من اخر فاتورة شراء. الوصفة: طبق بسعر بيع وحصص ناتجة وتكلفة تغليف، او وصفة فرعية للتحضيرات بسعر صفر.</li>
-        <li>بند الوصفة: كمية صافية وهالك من 0 الى 95%. البند قد يكون مكونا او وصفة فرعية بعدد حصص منها، واي دورة وصفة داخل نفسها ترفض.</li>
-        <li>راجع تكلفة الطعام والهامش بعد التغليف وتصنيف هندسة القائمة. التصنيف مقارنة داخل كل فئة بحدود شعبية وهامش واضحة، ليس حكما نهائيا على الطبق.</li>
-        <li>السيناريوهات: تضخم عام، وصدمة مكون محدد تصل عبر الوصفات الفرعية ايضا، وتغيير سعر بيع، وسعر مقترح لهدف 32%.</li>
-        <li>الكومبو: عرف الكومبو بسعره ثم اضف اطباقه وعدد كل طبق. تكلفته شاملة التغليف، ووفر العميل يقارن بمجموع اسعار الاطباق منفردة.</li>
-        <li>قنوات التوصيل: عمولة نسبة من سعر البيع وتكلفة توصيل للطلب يتحملها المطعم. قارن هامش الطبق عبر القنوات قبل اي خصم او عرض.</li>
-        <li>لقطات الهامش: احفظ لقطة مؤرخة كلما تغيرت اسعار شراء مهمة، وقارن تغير التكلفة والهامش بالحالي.</li>
-        <li>الاستيراد الموحد Excel او CSV بعمود type وعناوين عربية او انجليزية، مع معاينة واخطاء مرقمة بالصف وتخطي الصفوف الخاطئة. الاكواد المكررة والبنود اليتيمة ودورات الوصفات الفرعية ترفض.</li>
-        <li>التصدير: Excel منسق متعدد الشيتات محليا، وCSV موحد قابل لاعادة الاستيراد، ونسخة JSON تستعاد بعد تحقق يرفض الملفات الغريبة والمكررة واليتيمة.</li>
-        <li>هندسة القائمة داخل كل فئة على حدة، لا على القائمة كلها: حد الشعبية = 70% × (100 ÷ عدد اطباق الفئة) كنسبة من وحدات الفئة المباعة، وخط الهامش = المتوسط المرجح لهامش اطباق الفئة بالمبيعات. استخدم مبيعات فترة 4 الى 12 اسبوعا حتى لا يحكم اسبوع شاذ على طبق، واعرف ان الهامش هنا سعر بيع ناقص مكونات فقط والاجور غير داخلة. الفئة اقل من 3 اطباق حكمها ضعيف ويظهر تنبيه بجانب اطباقها.</li>
-        <li>الاجراء لكل تصنيف: نجم احميه، حصان شغل ارفع هامش بحذر، لغز زود ظهوره، كلب اصلح او احذف. هذه بداية نقاش مع الجودة وحجم الحصة وسعر المنافسين، ليست قرارا تلقائيا.</li>
-        <li>سعر البيع ادخله قبل الضريبة ان كانت الضريبة تضاف فوق السعر، او صافي ما يصلك فعلا، حتى لا تتضخم نسبة الهامش على الورق.</li>
-        <li>النظري مقابل الفعلي: النظري من الوصفات للمكونات فقط بلا تغليف، والفعلي من مخزون اول الفترة والمشتريات ومخزون اخرها. سجل الهالك المفسر يوما بيوم بسبب ومسؤول وقيمة، وما يتبقى غير مفسر حقق فيه بهدوء. فرق اكبر من 2% من الايراد يستحق التحقيق، ولا يعني وحده سرقة.</li>
-        <li>اختبارات العائد: اوزن قبل التحضير وبعده لنفس الدفعة، وكرر القياس، ثم طبق الهالك المقترح على بنود المكون ان اقتنعت بالنتيجة.</li>
-        <li>الوضع الليلي من زر اعلى الصفحة ويحفظ اختيارك في هذا المتصفح منفصلا عن بياناتك.</li>
-        <li>المسح الكامل بتاكيد مزدوج وكتابة كلمة مسح. خذ نسخة JSON اولا ان احتجت بياناتك، فهي في متصفحك فقط.</li>
+        <li>ابدأ بصفحة فارغة وأضف مكوناتك، أو حمل بيانات SAMPLE التجريبية الموضحة للتجربة ثم امسحها قبل العمل الحقيقي. بيانات النسخة السابقة المحفوظة في المتصفح تبقى ويتم تحديثها تلقائيا. كل التواريخ المعروضة بصيغة يوم/شهر/سنة، مثال: 01/12/2026.</li>
+        <li>المكون له كود لا يتكرر واسم ووحدة وتكلفة وحدة من آخر فاتورة شراء. الوصفة إما طبق له سعر بيع وعدد حصص ناتجة وتكلفة تغليف، أو وصفة فرعية للتحضيرات سعر بيعها صفر.</li>
+        <li>بند الوصفة هو مكون أو وصفة فرعية داخل الوصفة، وله كمية صافية ونسبة هالك من 0 إلى 95%. لا يجوز أن تحتوي وصفة نفسها بشكل مباشر أو غير مباشر.</li>
+        <li>راجع نسبة تكلفة الطعام والهامش بعد التغليف وتصنيف أطباق القائمة. التصنيف مقارنة داخل كل فئة بحدود شعبية وهامش واضحة، وليس حكما نهائيا على الطبق.</li>
+        <li>السيناريوهات تجرب زيادة عامة في تكلفة المكونات، وزيادة مفاجئة في سعر مكون محدد تصل إلى الأطباق عن طريق الوصفات الفرعية أيضا، وتغيير سعر البيع، وسعرا مقترحا لتصبح نسبة تكلفة الطعام 32%، دون تغيير بياناتك الأصلية.</li>
+        <li>الوجبة المجمعة مجموعة أطباق تباع بسعر واحد. عرفها بسعرها ثم أضف أطباقها وعدد كل طبق. تكلفتها تشمل التغليف، وما يوفره العميل يقارن بمجموع أسعار الأطباق منفردة.</li>
+        <li>طريقة البيع والتوصيل لها نسبة عمولة من سعر البيع وتكلفة توصيل للطلب يتحملها المطعم. قارن هامش الطبق بين طرق البيع قبل أي خصم أو عرض.</li>
+        <li>سجلات الهامش المؤرخة: احفظ سجل هامش بتاريخه كلما تغيرت أسعار شراء مهمة، وقارن تغير التكلفة والهامش بالوضع الحالي.</li>
+        <li>الاستيراد الموحد من Excel أو CSV بعمود نوع السجل وعناوين عربية أو إنجليزية، مع معاينة قبل التطبيق وأخطاء مرقمة برقم الصف وتخطي الصفوف غير الصحيحة. الأكواد المكررة والسجلات غير المرتبطة بسجل موجود ودورات الوصفات الفرعية يتم رفضها. التواريخ المقبولة بصيغة يوم/شهر/سنة أو سنة-شهر-يوم أو خلية تاريخ حقيقية في Excel أو رقم تسلسلي منه.</li>
+        <li>التصدير: تقرير Excel منسق من أوراق عمل متعددة يعمل محليا وأول ورقة فيه بيانات للاستيراد، وملف CSV واحد فيه كل السجلات وتواريخه بصيغة يوم/شهر/سنة ويمكن إعادة استيراده، ونسخة احتياطية JSON لا تستعاد إلا بعد تحقق يرفض الملفات الغريبة والسجلات المكررة وغير المرتبطة بسجل موجود.</li>
+        <li>تصنيف أطباق القائمة يتم داخل كل فئة على حدة لا على القائمة كلها. حد الشعبية يساوي 70% في (100 مقسومة على عدد أطباق الفئة) كنسبة من وحدات الفئة المباعة، ومتوسط هامش الفئة هو المتوسط المرجح لهامش أطباقها بالمبيعات. استخدم مبيعات فترة من 4 إلى 12 أسبوعا حتى لا يحكم أسبوع غير معتاد على طبق، وتذكر أن الهامش هنا سعر البيع ناقص تكلفة المكونات فقط والأجور غير داخلة فيه. إذا كانت الفئة أقل من 3 أطباق فالنتيجة غير مؤكدة لقلة عدد الأطباق ويظهر تنبيه بجانب أطباقها.</li>
+        <li>الإجراء المقترح لكل تصنيف: الطبق النجم الشعبي عالي الهامش حافظ على جودته وظهوره، والشعبي منخفض الهامش ارفع هامشه بحذر، وغير الشعبي عالي الهامش زود ظهوره في القائمة، وضعيف الأداء حسنه أو احذفه. هذه بداية نقاش مع الجودة وحجم الحصة وأسعار المنافسين، وليست قرارا تلقائيا.</li>
+        <li>أدخل سعر البيع قبل الضريبة إذا كانت الضريبة تضاف فوق السعر، أو أدخل صافي ما يصلك فعلا، حتى لا تبدو نسبة الهامش أكبر من الحقيقة على الورق.</li>
+        <li>التكلفة المتوقعة من الوصفات للمكونات فقط دون تغليف، والتكلفة الفعلية من مخزون أول الفترة والمشتريات ومخزون آخر الفترة. سجل الهالك الموضح سببه يوما بيوم مع السبب والمسؤول والقيمة، وما يتبقى غير موضح راجعه بهدوء. الفرق الأكبر من 2% من الإيراد يستحق المراجعة، ولا يعني وحده وجود سرقة.</li>
+        <li>اختبارات نسبة الاستفادة: زن المكون قبل التحضير وبعده للدفعة نفسها، وكرر القياس، ثم طبق نسبة الهالك المقترحة على بنود المكون إذا اقتنعت بالنتيجة.</li>
+        <li>الوضع الليلي من الزر في أعلى الصفحة، ويحفظ اختيارك في هذا المتصفح منفصلا عن بياناتك.</li>
+        <li>مسح كل البيانات يحتاج إلى تأكيد مزدوج وكتابة كلمة مسح. نزل نسخة احتياطية JSON أولا إذا كنت تحتاج إلى بياناتك، فهي محفوظة في متصفحك فقط.</li>
       </ol>
     </div>
   </section>
 
   <section>
     <div class="grid2">
-      <div class="card"><h3>كيف تقرا التصنيف؟</h3>
-        <p>التصنيف داخل كل فئة: الشعبية تقارن بحد 70% من الحصة المتساوية، والهامش بالمتوسط المرجح لفئته. الاجور غير داخلة، والفئة اقل من 3 اطباق حكمها ضعيف.</p>
-        <p><span class="badge star">نجم</span> نجم احميه: حافظ على الجودة والظهور في القائمة.</p>
-        <p><span class="badge plow">حصان شغل</span> حصان شغل ارفع هامش بحذر: راجع الهالك وحجم الحصة او السعر بخطوات صغيرة.</p>
-        <p><span class="badge puzzle">لغز</span> لغز زود ظهوره: صوره وروج له وجرب مكانه في القائمة.</p>
-        <p><span class="badge dog">كلب</span> كلب اصلح او احذف: اعد تصميمه او احذفه وحرر مساحة القائمة.</p></div>
-      <div class="card"><h3>حدود الاداة بصراحة</h3>
-        <p>التكلفة الاساسية مكونات، والتغليف وعمولة القناة وتكلفة التوصيل تعرض في مواضعها منفصلة، والنظري في قسم الفترة يستبعد التغليف. الهامش المعروض قبل الاجور والايجار والطاقة، وليس صافي ربح، وادخل سعر البيع قبل الضريبة او صافي ما يصلك. حدث اسعار الشراء والهالك باختبارات عائد دورية، وقارن النظري بالفعلي لاكتشاف الفقد غير المسجل دون اتهام احد من فرق واحد.</p></div>
+      <div class="card"><h3>كيف تقرأ تصنيف الأطباق؟</h3>
+        <p>التصنيف داخل كل فئة: تقارن شعبية الطبق بحد 70% من الحصة المتساوية، ويقارن هامشه بمتوسط هامش فئته المرجح بالمبيعات. الأجور غير داخلة في الهامش، وإذا كانت الفئة أقل من 3 أطباق فالنتيجة غير مؤكدة لقلة عدد الأطباق.</p>
+        <p><span class="badge star">نجم: شعبي وعالي الهامش</span> حافظ على جودة هذا الطبق وظهوره في القائمة.</p>
+        <p><span class="badge plow">شعبي منخفض الهامش</span> ارفع هامشه بحذر: راجع الهالك وحجم الحصة أو السعر بخطوات صغيرة.</p>
+        <p><span class="badge puzzle">غير شعبي عالي الهامش</span> زود ظهوره في القائمة وصوره وروج له وجرب مكانه فيها.</p>
+        <p><span class="badge dog">ضعيف الأداء</span> حسنه أو احذفه وحرر مكانه في القائمة لأطباق أفضل.</p></div>
+      <div class="card"><h3>حدود هذا التطبيق بصراحة</h3>
+        <p>التكلفة الأساسية هنا هي تكلفة المكونات، أما التغليف وعمولة طريقة البيع وتكلفة التوصيل فتعرض كل منها في موضعها منفصلة، والتكلفة المتوقعة من الوصفات في قسم الفترة لا تشمل التغليف. الهامش المعروض قبل الأجور والإيجار والطاقة، وليس صافي ربح. أدخل سعر البيع قبل الضريبة أو صافي ما يصلك فعلا. حدث أسعار الشراء ونسب الهالك باختبارات نسبة استفادة دورية، وقارن التكلفة المتوقعة من الوصفات بالتكلفة الفعلية من المخزون لاكتشاف الفقد غير المسجل، دون اتهام أحد بناء على فرق واحد.</p></div>
     </div>
   </section>
 
   <footer>
-    <div><b>Ahmed Ezzat Ahmed</b> — محاسب، Cairo &amp; Remote.<br>اداة SAMPLE من تصميم محاسب وبمساعدة ذكاء اصطناعي، للتعليم وعرض اسلوب العمل. ليست بيانات اي مطعم حقيقي. الاصدار v3 بتاريخ 2026-12-28.</div>
+    <div><b>Ahmed Ezzat Ahmed</b> — محاسب، Cairo &amp; Remote.<br>تطبيق ببيانات SAMPLE التجريبية من تصميم محاسب وبمساعدة الذكاء الاصطناعي، للتعليم وعرض أسلوب العمل. ليست هذه بيانات أي مطعم حقيقي. الإصدار 3 بتاريخ 28/12/2026.</div>
     <div><a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">ahmedezzat72.github.io</a><br>
     <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">github.com/ahmedezzat72</a><br>
-    <span>نسخة Excel مرافقة: شيتات عربية RTL بمعادلات حية، الرئيسية اولا والدليل اخيرا.</span></div>
+    <span>يوجد ملف Excel مصاحب بأوراق عمل عربية من اليمين إلى اليسار ومعادلات حية، الرئيسية أول ورقة عمل والدليل آخر ورقة عمل، وتواريخه بصيغة يوم/شهر/سنة.</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -488,14 +502,58 @@ function validDate(v){
   const d = new Date(v+"T00:00:00Z");
   return !isNaN(d) && d.toISOString().slice(0,10) === v;
 }
+function fmtDateDMY(v){
+  const s=String(v||"");
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[3]+"/"+m[2]+"/"+m[1];
+  m=s.match(/^(\d{4})-(\d{2})$/);
+  if(m) return m[2]+"/"+m[1];
+  return s||"—";
+}
+function parseDateToISO(raw){
+  if(raw==null||raw==="") return "";
+  if(typeof raw==="number" && isFinite(raw)){
+    const d=new Date(Date.UTC(1899,11,30)+Math.round(raw)*86400000);
+    return d.toISOString().slice(0,10);
+  }
+  let s=String(raw).trim()
+    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/);
+  if(m) return validDate(m[1]+"-"+m[2]+"-"+m[3]) ? m[1]+"-"+m[2]+"-"+m[3] : s;
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/);
+  if(m){
+    const y=m[3].length===2 ? "20"+m[3] : m[3];
+    const iso=y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+    return validDate(iso) ? iso : s;
+  }
+  if(/^\d+(\.\d+)?$/.test(s)){
+    const n=Number(s);
+    if(n>20000 && n<80000){
+      const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);
+      return d.toISOString().slice(0,10);
+    }
+  }
+  return s;
+}
+const excelDateToISO = parseDateToISO;
 function parseNumAr(raw){
   if(raw==null) return NaN;
+  if(typeof raw==="number") return raw;
   let s = String(raw).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
     .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/٬/g,",").trim();
   if(!s || s==="—" || s==="-") return NaN;
   s = s.replace(/[%٪]\s*$/,"");
   const neg = /^\(.*\)$/.test(s); s = s.replace(/^\(|\)$/g,"");
-  s = s.replace(/(EGP|ج\.?م\.?|جنيه)/gi,"").replace(/,/g,"").trim();
+  s = s.replace(/(EGP|ج\.?م\.?|جنيه)/gi,"").replace(/\s/g,"").trim();
+  if(s.includes(",") && s.includes(".")){
+    if(s.lastIndexOf(",")>s.lastIndexOf(".")) s=s.replace(/\./g,"").replace(",",".");
+    else s=s.replace(/,/g,"");
+  }else if(s.includes(",")){
+    const parts=s.split(",");
+    if(parts.length===2 && parts[1].length>=1 && parts[1].length<=2) s=parts[0]+"."+parts[1];
+    else s=s.replace(/,/g,"");
+  }
   if(!/^[+-]?\d+(\.\d+)?$/.test(s)) return NaN;
   const n = parseFloat(s); return neg ? -Math.abs(n) : n;
 }
@@ -505,9 +563,13 @@ function normHeader(h){
     .replace(/[\s_\-()%٪.]+/g,"");
 }
 const WASTE_REASONS=["هالك تالف","تحضير زائد","وجبات موظفين وضيافة",
-  "مرتجع غير مسجل","استلام ناقص","اخرى"];
-const CLS_ACTION={star:"نجم احميه",plow:"حصان شغل ارفع هامش بحذر",
-  puzzle:"لغز زود ظهوره",dog:"كلب اصلح او احذف"};
+  "مرتجع غير مسجل","استلام ناقص","أخرى"];
+const CLS_LABEL={star:"نجم: شعبي وعالي الهامش",plow:"شعبي منخفض الهامش",
+  puzzle:"غير شعبي عالي الهامش",dog:"ضعيف الأداء"};
+const CLS_ACTION={star:"حافظ على جودته وظهوره في القائمة",
+  plow:"ارفع هامشه بحذر: راجع الهالك وحجم الحصة أو السعر بخطوات صغيرة",
+  puzzle:"زود ظهوره في القائمة وصوره وروج له",
+  dog:"حسنه أو احذفه وحرر مكانه في القائمة"};
 function emptyPeriod(){return {label:"",opening:0,purchases:0,closing:0,revenue:0};}
 function emptyState(){
   return {version:3, mode:"empty", ingredients:[], recipes:[], lines:[],
@@ -523,7 +585,7 @@ function migrateState(s){
   out.period={label:String(out.period.label||""),opening:num(out.period.opening),
     purchases:num(out.period.purchases),closing:num(out.period.closing),
     revenue:num(out.period.revenue)};
-  out.wasteLog.forEach(w=>{ w.date=String(w.date||""); w.reason=String(w.reason||"اخرى");
+  out.wasteLog.forEach(w=>{ w.date=String(w.date||""); w.reason=String(w.reason||"أخرى"); if(w.reason==="آخرى")w.reason="أخرى";
     w.value=num(w.value); w.owner=String(w.owner||""); w.note=String(w.note||""); });
   out.yieldTests.forEach(y=>{ y.date=String(y.date||"");
     y.ingredientId=String(y.ingredientId||""); y.apQty=num(y.apQty);
@@ -671,10 +733,10 @@ function periodCalc(st){
   const unexplained=gap-explained;
   const gapPctRevenue=revenue>0?gap/revenue*100:NaN;
   let verdict;
-  if(revenue<=0) verdict="ادخل ايراد الفترة او وحدات مباعة اولا حتى تظهر النسب";
-  else if(gap>0.02*revenue) verdict="الفرق اكبر من 2% من الايراد: حقق في الهالك والاستلام والتحضير والمرتجعات قبل اي قرار، ولا تتهم احدا بالسرقة من رقم واحد";
-  else if(gap<-0.02*revenue) verdict="الفعلي اقل من النظري باكثر من 2% من الايراد: راجع الجرد والوصفات والكميات المباعة، فالنتيجة الجيدة جدا قد تكون خطا تسجيل";
-  else verdict="الفرق داخل 2% من الايراد: تابع التسجيل اليومي ولا تغير الاسعار بسبب فرق صغير";
+  if(revenue<=0) verdict="أدخل إيراد الفترة أو الوحدات المباعة أولا حتى تظهر النسب";
+  else if(gap>0.02*revenue) verdict="الفرق أكبر من 2% من الإيراد: راجع الهالك والاستلام والتحضير والمرتجعات قبل أي قرار، ولا تتهم أحدا بالسرقة بناء على رقم واحد";
+  else if(gap<-0.02*revenue) verdict="التكلفة الفعلية أقل من المتوقعة من الوصفات بأكثر من 2% من الإيراد: راجع الجرد والوصفات والكميات المباعة، فالنتيجة الجيدة جدا قد تكون خطأ في التسجيل";
+  else verdict="الفرق داخل 2% من الإيراد: تابع التسجيل اليومي ولا تغير الأسعار بسبب فرق صغير";
   return {label:String(p.label||""),opening,purchases,closing,periodRevenue,
     dishRevenue,revenue,revenueSource,theoretical,theoreticalPct,actual,actualPct,
     gap,gapPctPoints:actualPct-theoreticalPct,gapPctRevenue,explained,unexplained,
@@ -733,25 +795,25 @@ function validateState(st){
   const dup=(arr,label)=>{
     const seen=new Set();
     arr.forEach(x=>{
-      if(!x.id) e.push(label+": كود مفقود");
+      if(!x.id) e.push(label+": الكود مفقود");
       else if(seen.has(x.id)) e.push(label+": كود مكرر "+x.id);
       seen.add(x.id);
     });
   };
   dup(st.ingredients,"مكون"); dup(st.recipes,"وصفة"); dup(st.lines,"بند");
-  dup(st.combos,"كومبو"); dup(st.channels,"قناة"); dup(st.snapshots,"لقطة");
-  dup(st.wasteLog||[],"سجل هالك"); dup(st.yieldTests||[],"اختبار عائد");
+  dup(st.combos,"وجبة مجمعة"); dup(st.channels,"طريقة بيع"); dup(st.snapshots,"سجل هامش");
+  dup(st.wasteLog||[],"سجل هالك"); dup(st.yieldTests||[],"اختبار نسبة استفادة");
   st.ingredients.forEach(i=>{
     if(!String(i.name||"").trim()) e.push("مكون "+i.id+": الاسم مطلوب");
-    if(!(num(i.cost)>=0) || !isFinite(Number(i.cost))) e.push("مكون "+i.id+": تكلفة الوحدة يجب ان تكون رقما غير سالب");
+    if(!(num(i.cost)>=0) || !isFinite(Number(i.cost))) e.push("مكون "+i.id+": تكلفة الوحدة يجب أن تكون رقما لا يقل عن صفر");
   });
   st.recipes.forEach(r=>{
     if(!String(r.name||"").trim()) e.push("وصفة "+r.id+": الاسم مطلوب");
-    if(!(num(r.portions)>0)) e.push("وصفة "+r.id+": الحصص الناتجة يجب ان تكون اكبر من صفر");
-    if(r.kind==="sub"){ if(num(r.price)<0) e.push("وصفة فرعية "+r.id+": السعر لا يكون سالبا"); }
-    else if(!(num(r.price)>0)) e.push("طبق "+r.id+": سعر البيع يجب ان يكون اكبر من صفر");
-    if(num(r.sold)<0 || !Number.isInteger(num(r.sold))) e.push("وصفة "+r.id+": الوحدات المباعة عدد صحيح غير سالب");
-    if(num(r.packaging)<0) e.push("وصفة "+r.id+": تكلفة التغليف لا تكون سالبة");
+    if(!(num(r.portions)>0)) e.push("وصفة "+r.id+": الحصص الناتجة يجب أن تكون أكبر من صفر");
+    if(r.kind==="sub"){ if(num(r.price)<0) e.push("وصفة فرعية "+r.id+": السعر لا يكون أقل من صفر"); }
+    else if(!(num(r.price)>0)) e.push("طبق "+r.id+": سعر البيع يجب أن يكون أكبر من صفر");
+    if(num(r.sold)<0 || !Number.isInteger(num(r.sold))) e.push("وصفة "+r.id+": الوحدات المباعة عدد صحيح لا يقل عن صفر");
+    if(num(r.packaging)<0) e.push("وصفة "+r.id+": تكلفة التغليف لا تكون أقل من صفر");
   });
   st.lines.forEach(l=>{
     if(!recById(st,l.recipeId)) e.push("بند "+l.id+": وصفة غير موجودة "+l.recipeId);
@@ -760,52 +822,52 @@ function validateState(st){
       if(!sub) e.push("بند "+l.id+": وصفة فرعية غير موجودة "+l.refId);
       else if(sub.kind!=="sub") e.push("بند "+l.id+": المرجع "+l.refId+" ليس وصفة فرعية");
     }else if(!ingById(st,l.refId)) e.push("بند "+l.id+": مكون غير موجود "+l.refId);
-    if(!(num(l.qty)>0)) e.push("بند "+l.id+": الكمية الصافية يجب ان تكون اكبر من صفر");
+    if(!(num(l.qty)>0)) e.push("بند "+l.id+": الكمية الصافية يجب أن تكون أكبر من صفر");
     if(num(l.waste)<0 || num(l.waste)>95) e.push("بند "+l.id+": الهالك بين 0 و95%");
   });
-  if(hasCycle(st)) e.push("دورة في الوصفات الفرعية: وصفة تحتوي نفسها بشكل مباشر او غير مباشر");
+  if(hasCycle(st)) e.push("توجد دورة في الوصفات الفرعية: وصفة تحتوي نفسها بشكل مباشر أو غير مباشر");
   st.combos.forEach(c=>{
-    if(!String(c.name||"").trim()) e.push("كومبو "+c.id+": الاسم مطلوب");
-    if(!(num(c.price)>0)) e.push("كومبو "+c.id+": السعر يجب ان يكون اكبر من صفر");
-    if(num(c.sold)<0 || !Number.isInteger(num(c.sold))) e.push("كومبو "+c.id+": المباع عدد صحيح غير سالب");
+    if(!String(c.name||"").trim()) e.push("وجبة مجمعة "+c.id+": الاسم مطلوب");
+    if(!(num(c.price)>0)) e.push("وجبة مجمعة "+c.id+": السعر يجب أن يكون أكبر من صفر");
+    if(num(c.sold)<0 || !Number.isInteger(num(c.sold))) e.push("وجبة مجمعة "+c.id+": المباع عدد صحيح لا يقل عن صفر");
     const seen=new Set();
     (c.items||[]).forEach(it=>{
       const r=recById(st,it.recipeId);
-      if(!r) e.push("كومبو "+c.id+": طبق غير موجود "+it.recipeId);
-      else if(r.kind==="sub") e.push("كومبو "+c.id+": "+it.recipeId+" وصفة فرعية لا تدخل الكومبو");
-      if(!(num(it.qty)>0)) e.push("كومبو "+c.id+": عدد الطبق اكبر من صفر");
-      if(seen.has(it.recipeId)) e.push("كومبو "+c.id+": طبق مكرر "+it.recipeId);
+      if(!r) e.push("وجبة مجمعة "+c.id+": طبق غير موجود "+it.recipeId);
+      else if(r.kind==="sub") e.push("وجبة مجمعة "+c.id+": "+it.recipeId+" وصفة فرعية لا تدخل الوجبة المجمعة");
+      if(!(num(it.qty)>0)) e.push("وجبة مجمعة "+c.id+": عدد الطبق أكبر من صفر");
+      if(seen.has(it.recipeId)) e.push("وجبة مجمعة "+c.id+": طبق مكرر "+it.recipeId);
       seen.add(it.recipeId);
     });
   });
   st.channels.forEach(c=>{
-    if(!String(c.name||"").trim()) e.push("قناة "+c.id+": الاسم مطلوب");
-    if(num(c.commissionPct)<0 || num(c.commissionPct)>100) e.push("قناة "+c.id+": العمولة بين 0 و100%");
-    if(num(c.deliveryFee)<0) e.push("قناة "+c.id+": تكلفة التوصيل لا تكون سالبة");
+    if(!String(c.name||"").trim()) e.push("طريقة بيع "+c.id+": الاسم مطلوب");
+    if(num(c.commissionPct)<0 || num(c.commissionPct)>100) e.push("طريقة بيع "+c.id+": العمولة بين 0 و100%");
+    if(num(c.deliveryFee)<0) e.push("طريقة بيع "+c.id+": تكلفة التوصيل لا تكون أقل من صفر");
   });
   const period=st.period;
   if(period!=null){
-    if(typeof period!=="object"||Array.isArray(period)) e.push("الفترة: شكل غير صالح");
+    if(typeof period!=="object"||Array.isArray(period)) e.push("بيانات الفترة غير صحيحة");
     else ["opening","purchases","closing","revenue"].forEach(k=>{
       if(!isFinite(Number(period[k]))||num(period[k])<0)
-        e.push("الفترة: "+k+" يجب ان يكون رقما غير سالب"); });
+        e.push("بيانات الفترة: "+({opening:"مخزون أول الفترة",purchases:"مشتريات الفترة",closing:"مخزون آخر الفترة",revenue:"إيراد الفترة"}[k]||k)+" يجب أن يكون رقما لا يقل عن صفر"); });
   }
   (st.wasteLog||[]).forEach(w=>{
-    if(!validDate(w.date)) e.push("سجل هالك "+w.id+": تاريخ غير صالح");
-    if(!WASTE_REASONS.includes(w.reason)) e.push("سجل هالك "+w.id+": سبب غير معروف "+w.reason);
-    if(!isFinite(Number(w.value))||num(w.value)<0) e.push("سجل هالك "+w.id+": القيمة لا تكون سالبة");
+    if(!validDate(w.date)) e.push("سجل الهالك "+w.id+": التاريخ غير صحيح. اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
+    if(!WASTE_REASONS.includes(w.reason)) e.push("سجل الهالك "+w.id+": سبب الهالك غير معروف: "+w.reason);
+    if(!isFinite(Number(w.value))||num(w.value)<0) e.push("سجل الهالك "+w.id+": قيمة الهالك لا تكون أقل من صفر");
   });
   (st.yieldTests||[]).forEach(y=>{
-    if(!validDate(y.date)) e.push("اختبار عائد "+y.id+": تاريخ غير صالح");
-    if(!ingById(st,y.ingredientId)) e.push("اختبار عائد "+y.id+": مكون غير موجود "+y.ingredientId);
-    if(!(num(y.apQty)>0)) e.push("اختبار عائد "+y.id+": كمية قبل التحضير اكبر من صفر");
-    if(!(num(y.epQty)>0)) e.push("اختبار عائد "+y.id+": كمية بعد التحضير اكبر من صفر");
-    else if(num(y.epQty)>num(y.apQty)) e.push("اختبار عائد "+y.id+": بعد التحضير لا يزيد عن قبل التحضير");
+    if(!validDate(y.date)) e.push("اختبار نسبة الاستفادة "+y.id+": التاريخ غير صحيح. اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
+    if(!ingById(st,y.ingredientId)) e.push("اختبار نسبة الاستفادة "+y.id+": مكون غير موجود "+y.ingredientId);
+    if(!(num(y.apQty)>0)) e.push("اختبار نسبة الاستفادة "+y.id+": كمية قبل التحضير أكبر من صفر");
+    if(!(num(y.epQty)>0)) e.push("اختبار نسبة الاستفادة "+y.id+": كمية بعد التحضير أكبر من صفر");
+    else if(num(y.epQty)>num(y.apQty)) e.push("اختبار نسبة الاستفادة "+y.id+": كمية ما بعد التحضير لا تزيد عن كمية ما قبل التحضير");
   });
   st.snapshots.forEach(x=>{
-    if(!validDate(x.date)) e.push("لقطة "+x.id+": تاريخ غير صالح");
-    if(!recById(st,x.recipeId)) e.push("لقطة "+x.id+": طبق غير موجود "+x.recipeId);
-    if(num(x.price)<0 || num(x.cost)<0) e.push("لقطة "+x.id+": السعر والتكلفة لا يكونان سالبين");
+    if(!validDate(x.date)) e.push("سجل الهامش "+x.id+": التاريخ غير صحيح. اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
+    if(!recById(st,x.recipeId)) e.push("سجل هامش "+x.id+": طبق غير موجود "+x.recipeId);
+    if(num(x.price)<0 || num(x.cost)<0) e.push("سجل هامش "+x.id+": السعر والتكلفة لا يكونان سالبين");
   });
   return e;
 }
@@ -823,7 +885,7 @@ const HEADER_ALIASES={
   category:["category","الفئه","التصنيف"],
   unit:["unit","الوحده"],
   cost_per_unit:["costperunit","unitcost","cost","تكلفهالوحده","سعرالوحده","التكلفه"],
-  selling_price:["sellingprice","price","سعرالبيع","السعر","سعرالكومبو"],
+  selling_price:["sellingprice","price","سعرالبيع","السعر","سعرالكومبو","سعرالوجبةالمجمعة"],
   units_sold:["unitssold","sold","وحداتمباعه","المباع","الكميهالمباعه"],
   portions:["portions","yield","الحصص","حصصناتجه","عددالحصص"],
   recipe_id:["recipeid","dishid","كودالوصفه","كودالطبق","الوصفه","الطبق"],
@@ -833,24 +895,24 @@ const HEADER_ALIASES={
   packaging_cost:["packagingcost","packaging","تكلفهالتغليف","التغليف"],
   ref_type:["reftype","نوعالمرجع","نوعالبند"],
   kind:["kind","recipekind","نوعالوصفه"],
-  combo_id:["comboid","كودالكومبو","الكومبو"],
+  combo_id:["comboid","كودالكومبو","الكومبو","كودالوجبةالمجمعة","الوجبةالمجمعة"],
   commission_pct:["commissionpct","commission","عموله","نسبهالعموله","العموله"],
   delivery_fee:["deliveryfee","تكلفهالتوصيل","رسمالتوصيل","التوصيل"],
-  snapshot_date:["snapshotdate","date","تاريخاللقطه","التاريخ"],
+  snapshot_date:["snapshotdate","date","تاريخاللقطه","تاريخسجلالهامش","التاريخ"],
   dish_cost:["dishcost","تكلفهالطبق"],
   margin:["margin","الهامش","هامشالطبق"],
   food_pct:["foodpct","foodcostpct","تكلفهالطعام","نسبهتكلفهالطعام"],
   period_label:["periodlabel","اسمالفتره","الفتره","فترهالمقارنه"],
-  opening_stock:["openingstock","opening","مخزوناولالفتره","رصيداول","مخزونالبدايه","اولالفتره"],
+  opening_stock:["openingstock","opening","مخزونأولالفتره","رصيدأول","مخزونالبدايه","أولالفتره"],
   purchases:["purchases","المشتريات","مشترياتالفتره"],
-  closing_stock:["closingstock","closing","مخزوناخرالفتره","رصيداخر","مخزونالنهايه","اخرالفتره"],
-  period_revenue:["periodrevenue","ايرادالفتره","ايراداتالفتره"],
-  waste_date:["wastedate","تاريخالهالك"],
+  closing_stock:["closingstock","closing","مخزونآخرالفتره","رصيدآخر","مخزونالنهايه","آخرالفتره"],
+  period_revenue:["periodrevenue","إيرادالفتره","إيراداتالفتره"],
+  waste_date:["wastedate","تاريخالهالك","تاريخسجلالهالك"],
   waste_reason:["wastereason","سبب","سببالهالك"],
   waste_value:["wastevalue","قيمهالهالك","قيمه"],
   owner:["owner","المسؤول","المسئول","مسؤولالهالك"],
   note:["note","notes","ملحوظه","ملاحظه"],
-  yield_date:["yielddate","تاريخاختبارالعائد","تاريخالعائد"],
+  yield_date:["yielddate","تاريخاختبارالعائد","تاريخالعائد","تاريخاختبارنسبهالاستفاده"],
   ap_qty:["apqty","كميهقبلالتحضير","قبلالتحضير","الوزنقبل"],
   ep_qty:["epqty","كميهبعدالتحضير","بعدالتحضير","الوزنبعد"],
   tester:["tester","القائمبالاختبار","مناختبر","المختبر"]
@@ -861,23 +923,24 @@ const WASTE_REASON_ALIASES={
   "وجبات موظفين وضيافة":["وجباتموظفينوضيافه","وجباتموظفين","ضيافه","staffmeals","complimentary"],
   "مرتجع غير مسجل":["مرتجعغيرمسجل","مرتجع","unrecordedreturns","returns"],
   "استلام ناقص":["استلامناقص","shortdelivery","receivingshortage"],
-  "اخرى":["اخري","اخرى","other"]
+  "أخرى":["آخري","آخرى","أخرى","other"]
 };
 const TYPE_ALIASES={
   ingredient:["ingredient","مكون"], recipe:["recipe","dish","وصفه","طبق"],
   line:["line","bomline","بند","بندوصفه"],
-  combo:["combo","كومبو"], combo_line:["comboline","بندكومبو","طبقكومبو"],
-  channel:["channel","قناه","قناهتوصيل"], snapshot:["snapshot","لقطه","لقطههامش"],
+  combo:["combo","كومبو","وجبهمجمعه"], combo_line:["comboline","بندكومبو","طبقكومبو","بندوجبهمجمعه"],
+  channel:["channel","قناه","قناهتوصيل","طريقهبيع","طريقهبيعوتوصيل"],
+  snapshot:["snapshot","لقطه","لقطههامش","سجلهامش"],
   period:["period","فتره","فترهمقارنه"],
   waste:["waste","wastelog","wasteentry","سجلالهالك","هالكمسجل"],
-  yield:["yield","yieldtest","اختبارعائد","اختبارالعائد","عائد"]
+  yield:["yield","yieldtest","اختبارعائد","اختبارالعائد","عائد","اختبارنسبهاستفاده"]
 };
 function mapHeaders(row){
   const idx={};
   row.forEach((h,i)=>{
     const n=normHeader(h);
     Object.keys(HEADER_ALIASES).forEach(f=>{
-      if(idx[f]==null && HEADER_ALIASES[f].includes(n)) idx[f]=i;
+      if(idx[f]==null && HEADER_ALIASES[f].map(normHeader).includes(n)) idx[f]=i;
     });
   });
   return idx;
@@ -891,7 +954,7 @@ function findHeaderRow(rows){
 }
 function importPreview(rows){
   const hi=findHeaderRow(rows);
-  if(hi<0) throw new Error("لم اجد صف عناوين فيه عمود type او النوع وعمود id او الكود");
+  if(hi<0) throw new Error("لم أجد صف عناوين فيه عمود نوع السجل وعمود الكود. تأكد أن الملف بصيغة الاستيراد الموحدة، بعناوين عربية أو إنجليزية");
   const idx=mapHeaders(rows[hi]);
   const st=emptyState(); st.mode="real";
   const rejected=[], sourceRow={};
@@ -905,15 +968,15 @@ function importPreview(rows){
     const rawType=normHeader(get("type"));
     const type=Object.keys(TYPE_ALIASES).find(t=>TYPE_ALIASES[t].map(normHeader).includes(rawType));
     const id=get("id"), errors=[];
-    if(!type) errors.push("نوع سجل غير معروف: "+(get("type")||"فارغ"));
-    if(!id) errors.push("الكود مفقود");
+    if(!type) errors.push("نوع السجل غير معروف: "+(get("type")||"فارغ")+". الأنواع المقبولة: مكون، وصفة، بند وصفة، وجبة مجمعة، بند وجبة مجمعة، طريقة بيع، سجل هامش، فترة، سجل هالك، اختبار نسبة الاستفادة");
+    if(!id) errors.push("الكود مفقود. كل سجل يحتاج إلى كود");
     if(type && id && seen[type] && seen[type].has(id)) errors.push("كود مكرر في الملف: "+id);
     if(errors.length){ rejected.push({row:rowNo,errors}); return; }
     const needNum=(f,label,rule)=>{
       const v=parseNumAr(get(f));
-      if(isNaN(v)) errors.push(label+" يجب ان يكون رقما");
-      else if(rule==="pos" && !(v>0)) errors.push(label+" يجب ان يكون اكبر من صفر");
-      else if(rule==="nonneg" && v<0) errors.push(label+" لا يكون سالبا");
+      if(isNaN(v)) errors.push(label+" يجب أن يكون رقما");
+      else if(rule==="pos" && !(v>0)) errors.push(label+" يجب أن يكون أكبر من صفر");
+      else if(rule==="nonneg" && v<0) errors.push(label+" لا يكون أقل من صفر");
       return v;
     };
     if(type==="ingredient"){
@@ -934,69 +997,69 @@ function importPreview(rows){
         st.recipes.push({id,name:get("name"),category:get("category"),price,sold,portions,packaging,kind}); }
     }else if(type==="line"){
       const qty=needNum("qty","الكمية الصافية","pos");
-      const waste=get("waste_pct")===""?0:needNum("waste_pct","الهالك");
-      if(!isNaN(waste) && (waste<0||waste>95)) errors.push("الهالك بين 0 و95%");
+      const waste=get("waste_pct")===""?0:needNum("waste_pct","نسبة الهالك");
+      if(!isNaN(waste) && (waste<0||waste>95)) errors.push("نسبة الهالك يجب أن تكون بين 0 و95%");
       const refRaw=normHeader(get("ref_type"));
       const refType=(refRaw==="subrecipe"||refRaw==="وصفهفرعيه"||refRaw==="فرعيه")?"subrecipe":"ingredient";
       if(!get("recipe_id")) errors.push("كود الوصفة مطلوب");
-      if(!get("ingredient_id")) errors.push("كود المكون او المرجع مطلوب");
+      if(!get("ingredient_id")) errors.push("كود المكون أو الوصفة الفرعية مطلوب");
       if(!errors.length){ seen.line.add(id); sourceRow["line:"+id]=rowNo;
         st.lines.push({id,recipeId:get("recipe_id"),refType,refId:get("ingredient_id"),qty,waste}); }
     }else if(type==="combo"){
-      const price=needNum("selling_price","سعر الكومبو","pos");
-      const sold=get("units_sold")===""?0:needNum("units_sold","مباع الكومبو","nonneg");
-      if(!get("name")) errors.push("اسم الكومبو مطلوب");
-      if(!isNaN(sold) && !Number.isInteger(sold)) errors.push("مباع الكومبو عدد صحيح");
+      const price=needNum("selling_price","سعر الوجبة المجمعة","pos");
+      const sold=get("units_sold")===""?0:needNum("units_sold","عدد الوجبات المجمعة المباعة","nonneg");
+      if(!get("name")) errors.push("اسم الوجبة المجمعة مطلوب");
+      if(!isNaN(sold) && !Number.isInteger(sold)) errors.push("عدد الوجبات المجمعة المباعة يجب أن يكون عددا صحيحا");
       if(!errors.length){ seen.combo.add(id); sourceRow["combo:"+id]=rowNo;
         st.combos.push({id,name:get("name"),price,sold,items:[]}); }
     }else if(type==="combo_line"){
-      const qty=get("qty")===""?1:needNum("qty","عدد الطبق","pos");
-      if(!get("combo_id")) errors.push("كود الكومبو مطلوب");
+      const qty=get("qty")===""?1:needNum("qty","عدد الطبق داخل الوجبة المجمعة","pos");
+      if(!get("combo_id")) errors.push("كود الوجبة المجمعة مطلوب");
       if(!get("recipe_id")) errors.push("كود الطبق مطلوب");
       if(!errors.length) comboItems.push({row:rowNo,id,comboId:get("combo_id"),recipeId:get("recipe_id"),qty});
     }else if(type==="channel"){
-      const commissionPct=get("commission_pct")===""?0:needNum("commission_pct","العمولة");
-      if(!isNaN(commissionPct) && (commissionPct<0||commissionPct>100)) errors.push("العمولة بين 0 و100%");
+      const commissionPct=get("commission_pct")===""?0:needNum("commission_pct","نسبة العمولة");
+      if(!isNaN(commissionPct) && (commissionPct<0||commissionPct>100)) errors.push("نسبة العمولة يجب أن تكون بين 0 و100%");
       const deliveryFee=get("delivery_fee")===""?0:needNum("delivery_fee","تكلفة التوصيل","nonneg");
-      if(!get("name")) errors.push("اسم القناة مطلوب");
+      if(!get("name")) errors.push("اسم طريقة البيع والتوصيل مطلوب");
       if(!errors.length){ seen.channel.add(id); sourceRow["channel:"+id]=rowNo;
         st.channels.push({id,name:get("name"),commissionPct,deliveryFee}); }
     }else if(type==="period"){
-      if(periodSeen) errors.push("فترة واحدة فقط في الملف");
-      const opening=get("opening_stock")===""?0:needNum("opening_stock","مخزون اول الفترة","nonneg");
+      if(periodSeen) errors.push("يوجد أكثر من سجل فترة واحد في الملف، والمسموح فترة واحدة فقط");
+      const opening=get("opening_stock")===""?0:needNum("opening_stock","مخزون أول الفترة","nonneg");
       const purchases=get("purchases")===""?0:needNum("purchases","المشتريات","nonneg");
-      const closing=get("closing_stock")===""?0:needNum("closing_stock","مخزون اخر الفترة","nonneg");
-      const revenue=get("period_revenue")!==""?needNum("period_revenue","ايراد الفترة","nonneg")
-        :(get("selling_price")===""?0:needNum("selling_price","ايراد الفترة","nonneg"));
+      const closing=get("closing_stock")===""?0:needNum("closing_stock","مخزون آخر الفترة","nonneg");
+      const revenue=get("period_revenue")!==""?needNum("period_revenue","إيراد الفترة","nonneg")
+        :(get("selling_price")===""?0:needNum("selling_price","إيراد الفترة","nonneg"));
       if(!errors.length){ seen.period.add(id); sourceRow["period:"+id]=rowNo; periodSeen=true;
         st.period={label:get("period_label")||get("name"),opening,purchases,closing,revenue}; }
     }else if(type==="waste"){
-      const date=get("waste_date")||get("snapshot_date");
-      if(!validDate(date)) errors.push("تاريخ هالك غير صالح: "+(date||"فارغ"));
+      const date=parseDateToISO(get("waste_date")||get("snapshot_date"));
+      if(!validDate(date)) errors.push("تاريخ سجل الهالك غير صحيح: "+(get("waste_date")||get("snapshot_date")||"فارغ")+". اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
       const rawReason=normHeader(get("waste_reason")||get("category")||get("name"));
       const reason=WASTE_REASONS.find(r=>normHeader(r)===rawReason)
         ||Object.keys(WASTE_REASON_ALIASES).find(r=>WASTE_REASON_ALIASES[r].map(normHeader).includes(rawReason));
-      if(!reason) errors.push("سبب هالك غير معروف: "+(get("waste_reason")||get("category")||"فارغ"));
+      if(!reason) errors.push("سبب الهالك غير معروف: "+(get("waste_reason")||get("category")||"فارغ"));
       const value=needNum("waste_value","قيمة الهالك","nonneg");
       if(!errors.length){ seen.waste.add(id); sourceRow["waste:"+id]=rowNo;
         st.wasteLog.push({id,date,reason,value,owner:get("owner"),note:get("note")}); }
     }else if(type==="yield"){
-      const date=get("yield_date")||get("snapshot_date");
-      if(!validDate(date)) errors.push("تاريخ اختبار عائد غير صالح: "+(date||"فارغ"));
-      const apQty=needNum("ap_qty","كمية قبل التحضير","pos");
-      const epQty=needNum("ep_qty","كمية بعد التحضير","pos");
-      if(!isNaN(apQty)&&!isNaN(epQty)&&epQty>apQty) errors.push("بعد التحضير لا يزيد عن قبل التحضير");
+      const date=parseDateToISO(get("yield_date")||get("snapshot_date"));
+      if(!validDate(date)) errors.push("تاريخ اختبار نسبة الاستفادة غير صحيح: "+(get("yield_date")||get("snapshot_date")||"فارغ")+". اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
+      const apQty=needNum("ap_qty","كمية ما قبل التحضير","pos");
+      const epQty=needNum("ep_qty","كمية ما بعد التحضير","pos");
+      if(!isNaN(apQty)&&!isNaN(epQty)&&epQty>apQty) errors.push("كمية ما بعد التحضير لا تزيد عن كمية ما قبل التحضير");
       if(!get("ingredient_id")) errors.push("كود المكون مطلوب");
       if(!errors.length){ seen.yield.add(id); sourceRow["yield:"+id]=rowNo;
         st.yieldTests.push({id,date,ingredientId:get("ingredient_id"),apQty,epQty,
           tester:get("tester")||get("owner")}); }
     }else if(type==="snapshot"){
-      const date=get("snapshot_date");
-      if(!validDate(date)) errors.push("تاريخ لقطة غير صالح: "+(date||"فارغ"));
-      const price=needNum("selling_price","سعر اللقطة","nonneg");
-      const cost=needNum("dish_cost","تكلفة اللقطة","nonneg");
-      const margin=get("margin")===""?(isNaN(price)||isNaN(cost)?NaN:price-cost):needNum("margin","هامش اللقطة");
-      const foodPct=get("food_pct")===""?(price>0?cost/price*100:0):needNum("food_pct","تكلفة طعام اللقطة","nonneg");
+      const date=parseDateToISO(get("snapshot_date"));
+      if(!validDate(date)) errors.push("تاريخ سجل الهامش غير صحيح: "+(get("snapshot_date")||"فارغ")+". اكتبه يوم/شهر/سنة، مثال: 01/12/2026");
+      const price=needNum("selling_price","سعر البيع في سجل الهامش","nonneg");
+      const cost=needNum("dish_cost","تكلفة الطبق في سجل الهامش","nonneg");
+      const margin=get("margin")===""?(isNaN(price)||isNaN(cost)?NaN:price-cost):needNum("margin","الهامش في سجل الهامش");
+      const foodPct=get("food_pct")===""?(price>0?cost/price*100:0):needNum("food_pct","نسبة تكلفة الطعام في سجل الهامش","nonneg");
       if(!get("recipe_id")) errors.push("كود الطبق مطلوب");
       if(!errors.length){ seen.snapshot.add(id); sourceRow["snapshot:"+id]=rowNo;
         st.snapshots.push({id,date,recipeId:get("recipe_id"),name:get("name"),price,cost,margin,foodPct}); }
@@ -1010,12 +1073,12 @@ function importPreview(rows){
     }
   };
   drop(st.lines,l=>{
-    if(!recById(st,l.recipeId)) return "بند يتيم: وصفة غير موجودة "+l.recipeId;
+    if(!recById(st,l.recipeId)) return "بند وصفة غير مرتبط بوصفة موجودة: "+l.recipeId;
     if(l.refType==="subrecipe"){
       const sub=recById(st,l.refId);
-      if(!sub) return "بند يتيم: وصفة فرعية غير موجودة "+l.refId;
+      if(!sub) return "بند وصفة غير مرتبط بوصفة فرعية موجودة: "+l.refId;
       if(sub.kind!=="sub") return "المرجع "+l.refId+" ليس وصفة فرعية";
-    }else if(!ingById(st,l.refId)) return "بند يتيم: مكون غير موجود "+l.refId;
+    }else if(!ingById(st,l.refId)) return "بند وصفة غير مرتبط بمكون موجود: "+l.refId;
     return null;
   },"line");
   let guard=st.lines.length+1;
@@ -1023,21 +1086,21 @@ function importPreview(rows){
     const bad=st.lines.find(l=>l.refType==="subrecipe" && wouldCycle(st,l.recipeId,l.refId));
     if(!bad) break;
     rejected.push({row:sourceRow["line:"+bad.id]||0,
-      errors:["دورة وصفة فرعية: "+bad.recipeId+" تحتوي "+bad.refId]});
+      errors:["توجد دورة في الوصفات الفرعية: الوصفة "+bad.recipeId+" تحتوي الوصفة "+bad.refId]});
     st.lines=st.lines.filter(l=>l.id!==bad.id);
   }
   comboItems.forEach(ci=>{
     const combo=st.combos.find(c=>c.id===ci.comboId);
     const dish=recById(st,ci.recipeId);
-    if(!combo) rejected.push({row:ci.row,errors:["بند كومبو يتيم: كومبو غير موجود "+ci.comboId]});
-    else if(!dish) rejected.push({row:ci.row,errors:["بند كومبو يتيم: طبق غير موجود "+ci.recipeId]});
-    else if(dish.kind==="sub") rejected.push({row:ci.row,errors:["الوصفة الفرعية "+ci.recipeId+" لا تدخل الكومبو"]});
+    if(!combo) rejected.push({row:ci.row,errors:["بند وجبة مجمعة غير مرتبط بوجبة موجودة: "+ci.comboId]});
+    else if(!dish) rejected.push({row:ci.row,errors:["بند وجبة مجمعة غير مرتبط بطبق موجود: "+ci.recipeId]});
+    else if(dish.kind==="sub") rejected.push({row:ci.row,errors:["الوصفة الفرعية "+ci.recipeId+" لا تدخل في الوجبة المجمعة"]});
     else if(combo.items.some(i=>i.recipeId===ci.recipeId))
-      rejected.push({row:ci.row,errors:["طبق مكرر داخل الكومبو "+ci.comboId+": "+ci.recipeId]});
+      rejected.push({row:ci.row,errors:["الطبق مكرر داخل الوجبة المجمعة "+ci.comboId+": "+ci.recipeId]});
     else combo.items.push({recipeId:ci.recipeId,qty:ci.qty});
   });
-  drop(st.snapshots,x=>recById(st,x.recipeId)?null:"لقطة يتيمة: طبق غير موجود "+x.recipeId,"snapshot");
-  drop(st.yieldTests,y=>ingById(st,y.ingredientId)?null:"اختبار عائد يتيم: مكون غير موجود "+y.ingredientId,"yield");
+  drop(st.snapshots,x=>recById(st,x.recipeId)?null:"سجل هامش غير مرتبط بطبق موجود: "+x.recipeId,"snapshot");
+  drop(st.yieldTests,y=>ingById(st,y.ingredientId)?null:"اختبار نسبة الاستفادة غير مرتبط بمكون موجود: "+y.ingredientId,"yield");
   st.snapshots.forEach(x=>{ if(!x.name){ const r=recById(st,x.recipeId); x.name=r?r.name:x.recipeId; } });
   rejected.sort((a,b)=>a.row-b.row);
   const accepted={ingredients:st.ingredients.length,recipes:st.recipes.length,
@@ -1048,13 +1111,33 @@ function importPreview(rows){
   accepted.total=Object.values(accepted).reduce((s,v)=>s+v,0);
   return {state:st,accepted,rejected};
 }
+function pickImportRows(rowSets){
+  let best=null,bestScore=-1;
+  (rowSets||[]).forEach(rows=>{
+    if(!rows||!rows.length) return;
+    for(let i=0;i<Math.min(rows.length,6);i++){
+      const idx=mapHeaders(rows[i]||[]);
+      let score=Object.keys(idx).length;
+      if(idx.type!=null) score+=30;
+      if(idx.id!=null) score+=10;
+      if(idx.name!=null) score+=3;
+      if(idx.recipe_id!=null||idx.ingredient_id!=null) score+=3;
+      if(score>bestScore){bestScore=score;best=rows;}
+    }
+  });
+  return best||[];
+}
 function parseCSV(text){
-  const rows=[]; let row=[],cell="",q=false;
   text=String(text).replace(/^\ufeff/,"");
+  const firstLine=text.split(/\r?\n/).find(l=>l.trim()!=="")||"";
+  const countOutside=ch=>{let n=0,q=false;
+    for(const c of firstLine){ if(c==='"')q=!q; else if(c===ch&&!q)n++; } return n;};
+  const delim=[",",";","\t"].sort((a,b)=>countOutside(b)-countOutside(a))[0];
+  const rows=[]; let row=[],cell="",q=false;
   for(let i=0;i<text.length;i++){ const c=text[i];
     if(q){ if(c==='"'&&text[i+1]==='"'){cell+='"';i++;} else if(c==='"')q=false; else cell+=c; }
     else if(c==='"')q=true;
-    else if(c===","){row.push(cell);cell="";}
+    else if(c===delim){row.push(cell);cell="";}
     else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
     else if(c!=="\r")cell+=c;
   }
@@ -1062,7 +1145,8 @@ function parseCSV(text){
   return rows.filter(r=>r.some(c=>String(c).trim()!==""));
 }
 const csvCell=v=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-function stateToRows(st){
+function stateToRows(st,isoDates){
+  const dmy=v=>isoDates?(v||""):(v?fmtDateDMY(v):"");
   const rows=[CSV_HEAD.slice()];
   const blank=()=>CSV_HEAD.map(()=>"");
   const put=(type,obj)=>{const r=blank();r[0]=type;
@@ -1078,14 +1162,14 @@ function stateToRows(st){
   });
   st.channels.forEach(c=>put("channel",{id:c.id,name:c.name,commission_pct:c.commissionPct,delivery_fee:c.deliveryFee}));
   st.snapshots.forEach(x=>put("snapshot",{id:x.id,name:x.name,recipe_id:x.recipeId,selling_price:x.price,
-    snapshot_date:x.date,dish_cost:x.cost,margin:x.margin,food_pct:x.foodPct}));
+    snapshot_date:dmy(x.date),dish_cost:x.cost,margin:x.margin,food_pct:x.foodPct}));
   const p=st.period||emptyPeriod();
   if(p.label||num(p.opening)||num(p.purchases)||num(p.closing)||num(p.revenue))
     put("period",{id:"P01",name:p.label,period_label:p.label,opening_stock:p.opening,
       purchases:p.purchases,closing_stock:p.closing,period_revenue:p.revenue});
-  (st.wasteLog||[]).forEach(w=>put("waste",{id:w.id,waste_date:w.date,
+  (st.wasteLog||[]).forEach(w=>put("waste",{id:w.id,waste_date:dmy(w.date),
     waste_reason:w.reason,waste_value:w.value,owner:w.owner,note:w.note}));
-  (st.yieldTests||[]).forEach(y=>put("yield",{id:y.id,yield_date:y.date,
+  (st.yieldTests||[]).forEach(y=>put("yield",{id:y.id,yield_date:dmy(y.date),
     ingredient_id:y.ingredientId,ap_qty:y.apQty,ep_qty:y.epQty,tester:y.tester}));
   return rows;
 }
@@ -1097,13 +1181,13 @@ function makeBackup(st){
     exportedAt:new Date().toISOString(),state:clone(st)};
 }
 function restoreBackup(obj){
-  if(!obj || typeof obj!=="object") throw new Error("ملف نسخة غير صالح");
+  if(!obj || typeof obj!=="object") throw new Error("ملف النسخة الاحتياطية غير صحيح");
   if(obj.app && obj.app!=="restaurant-recipe-menu-costing")
-    throw new Error("ملف نسخة من تطبيق اخر: "+obj.app);
+    throw new Error("هذه النسخة الاحتياطية من تطبيق آخر: "+obj.app);
   const st=migrateState(clone(obj.state||obj));
-  if(!st) throw new Error("نسخة غير صالحة: مكونات او وصفات او بنود مفقودة");
+  if(!st) throw new Error("النسخة الاحتياطية غير صحيحة: المكونات أو الوصفات أو بنود الوصفات مفقودة");
   const errs=validateState(st);
-  if(errs.length) throw new Error("نسخة مرفوضة: "+errs.slice(0,5).join("، "));
+  if(errs.length) throw new Error("تم رفض النسخة الاحتياطية: "+errs.slice(0,5).join("، "));
   return st;
 }
 function makeSnapshots(st,date){
@@ -1128,69 +1212,70 @@ function exportSheets(st){
   const revenue=ds.reduce((s,d)=>s+d.revenue,0);
   const ingCost=ds.reduce((s,d)=>s+d.ingredientCost,0);
   const packCost=ds.reduce((s,d)=>s+d.packagingCost,0);
-  const CLS={star:"نجم",plow:"حصان شغل",puzzle:"لغز",dog:"كلب"};
+  const CLS=CLS_LABEL;
+  const modeLabel={empty:"بداية بصفحة فارغة",sample:"بيانات SAMPLE التجريبية",real:"بيانات فعلية",migrated:"بيانات محفوظة من نسخة سابقة"}[st.mode]||st.mode;
   const r2=v=>Math.round(num(v)*100)/100;
   return [
+    {name:"بيانات للاستيراد",rows:stateToRows(st,true)},
     {name:"ملخص",rows:[["المؤشر","القيمة"],
-      ["الوضع",st.mode],["الاصدار","v3 — 2026-12-28"],
-      ["اطباق في القائمة",ds.length],
+      ["حالة البيانات",modeLabel],["الإصدار","الإصدار 3 بتاريخ 28/12/2026"],
+      ["أطباق في القائمة",ds.length],
       ["وصفات فرعية",st.recipes.filter(r=>r.kind==="sub").length],
       ["مكونات",st.ingredients.length],["بنود وصفة",st.lines.length],
-      ["كومبو",st.combos.length],["قنوات",st.channels.length],["لقطات هامش",st.snapshots.length],
-      ["سجلات هالك",(st.wasteLog||[]).length],["اختبارات عائد",(st.yieldTests||[]).length],
-      ["فئات قائمة",categories.length],
-      ["فئات صغيرة حكمها ضعيف",categories.filter(c=>c.smallCategory).length],
-      ["ايراد الفترة",r2(revenue)],["تكلفة مكونات الفترة",r2(ingCost)],
+      ["وجبات مجمعة",st.combos.length],["طرق بيع وتوصيل",st.channels.length],["سجلات هامش مؤرخة",st.snapshots.length],
+      ["سجلات هالك موضح سببه",(st.wasteLog||[]).length],["اختبارات نسبة الاستفادة",(st.yieldTests||[]).length],
+      ["فئات في القائمة",categories.length],
+      ["فئات صغيرة نتيجتها غير مؤكدة لقلة عدد الأطباق",categories.filter(c=>c.smallCategory).length],
+      ["إيراد الفترة",r2(revenue)],["تكلفة مكونات الفترة",r2(ingCost)],
       ["هامش بعد المكونات",r2(revenue-ingCost)],
       ["تكلفة تغليف الفترة",r2(packCost)],
       ["هامش بعد التغليف",r2(revenue-ingCost-packCost)],
-      ["تكلفة طعام مرجحة %",revenue>0?r2(ingCost/revenue*100):0],
-      ["نظري الفترة",r2(pc.theoretical)],["فعلي الفترة",r2(pc.actual)],
-      ["فرق فعلي ناقص نظري",r2(pc.gap)],["مفسر بسجل الهالك",r2(pc.explained)],
-      ["غير مفسر",r2(pc.unexplained)],
-      ["اساس ايراد الفترة",pc.revenueSource==="period"?"ايراد مدخل للفترة":"ايراد الاطباق (سعر × مباع)"]]},
-    {name:"الاطباق",rows:[["الكود","الطبق","الفئة","سعر البيع","تكلفة مكونات","تغليف","تكلفة شاملة","تكلفة طعام %","هامش الطبق","هامش بعد التغليف","وحدات مباعة","حصة الفئة %","حد الشعبية %","خط الهامش المرجح","اطباق الفئة","فئة صغيرة","ايراد الفترة","ربح الفترة","التصنيف","الاجراء"]]
+      ["نسبة تكلفة الطعام المرجحة %",revenue>0?r2(ingCost/revenue*100):0],
+      ["التكلفة المتوقعة من الوصفات",r2(pc.theoretical)],["التكلفة الفعلية من المخزون",r2(pc.actual)],
+      ["الفرق بين الفعلية والمتوقعة",r2(pc.gap)],["الجزء الموضح بسجل الهالك",r2(pc.explained)],
+      ["الجزء غير الموضح",r2(pc.unexplained)],
+      ["أساس إيراد الفترة",pc.revenueSource==="period"?"إيراد الفترة المدخل":"إيراد الأطباق، وهو سعر البيع في عدد الوحدات المباعة"]]},
+    {name:"الأطباق",rows:[["الكود","الطبق","الفئة","سعر البيع","تكلفة المكونات","تكلفة التغليف","التكلفة شاملة التغليف","نسبة تكلفة الطعام %","هامش الطبق قبل التغليف","هامش الطبق بعد التغليف","الوحدات المباعة","حصة الطبق من مبيعات فئته %","حد الشعبية %","متوسط هامش الفئة المرجح بالمبيعات","عدد أطباق الفئة","هل الفئة صغيرة؟","إيراد الفترة","ربح الفترة قبل الأجور","تصنيف الطبق","الإجراء المقترح"]]
       .concat(ds.map(d=>[d.id,d.name,d.category,d.price,r2(d.cost),d.packaging,r2(d.totalCost),
         isFinite(d.food)?r2(d.food):"",r2(d.margin),r2(d.marginAfterPack),d.sold,
         r2(d.mixPct),r2(d.popHurdle),r2(d.marginLine),d.categorySize,
-        d.smallCategory?"نعم حكم ضعيف":"لا",r2(d.revenue),r2(d.profit),CLS[d.cls],d.clsAction]))},
+        d.smallCategory?"نعم، النتيجة غير مؤكدة لقلة عدد الأطباق":"لا",r2(d.revenue),r2(d.profit),CLS[d.cls],d.clsAction]))},
     {name:"المكونات",rows:[["الكود","المكون","الفئة","الوحدة","تكلفة الوحدة"]]
       .concat(st.ingredients.map(i=>[i.id,i.name,i.category,i.unit,i.cost]))},
-    {name:"بنود الوصفة",rows:[["كود البند","كود الوصفة","الوصفة","نوع البند","المرجع","الاسم","كمية صافية","هالك %","كمية اجمالية","تكلفة الوحدة","تكلفة البند"]]
+    {name:"بنود الوصفة",rows:[["كود البند","كود الوصفة","الوصفة","نوع البند","كود المكون أو الوصفة الفرعية","الاسم","الكمية الصافية","نسبة الهالك %","الكمية الإجمالية المطلوب شراؤها","تكلفة الوحدة","تكلفة البند"]]
       .concat(st.recipes.flatMap(r=>recipeCalc(st,r).lines.map(l=>
         [l.id,r.id,r.name,l.refType==="subrecipe"?"وصفة فرعية":"مكون",l.refId,l.refName,l.qty,l.waste,
          Math.round(l.gross*10000)/10000,r2(l.unitCost),r2(l.cost)])))},
-    {name:"الكومبو",rows:[["الكود","الكومبو","الاطباق","مجموع اسعار الاطباق","سعر الكومبو","وفر العميل","تكلفة شاملة","هامش","هامش %","مباع","ربح الفترة"]]
+    {name:"الوجبات المجمعة",rows:[["الكود","الوجبة المجمعة","الأطباق داخلها","مجموع أسعار الأطباق منفردة","سعر الوجبة المجمعة","ما يوفره العميل","التكلفة شاملة التغليف","الهامش","نسبة الهامش %","العدد المباع","ربح الفترة قبل الأجور"]]
       .concat(st.combos.map(c=>{const k=comboCalc(st,c);
         return [c.id,c.name,k.items.map(i=>i.name+" ×"+i.qty).join(" + "),r2(k.sumPrices),k.price,
           r2(k.saving),r2(k.cost),r2(k.margin),isFinite(k.marginPct)?r2(k.marginPct):"",k.sold,r2(k.profit)];}))},
-    {name:"قنوات التوصيل",rows:[["الكود","القناة","عمولة %","تكلفة توصيل للطلب"]]
+    {name:"طرق البيع والتوصيل",rows:[["الكود","طريقة البيع والتوصيل","نسبة العمولة من سعر البيع %","تكلفة التوصيل للطلب التي يتحملها المطعم"]]
       .concat(st.channels.map(c=>[c.id,c.name,c.commissionPct,c.deliveryFee]))},
-    {name:"لقطات الهامش",rows:[["التاريخ","الكود","الطبق","سعر اللقطة","تكلفة اللقطة","هامش اللقطة","طعام اللقطة %","تكلفة حالية","تغير التكلفة","هامش حالي","تغير الهامش"]]
+    {name:"سجلات الهامش المؤرخة",rows:[["التاريخ","كود الطبق","الطبق","سعر البيع وقت التسجيل","تكلفة المكونات وقت التسجيل","الهامش وقت التسجيل","نسبة تكلفة الطعام وقت التسجيل %","التكلفة الحالية","تغير التكلفة","الهامش الحالي","تغير الهامش"]]
       .concat(compareSnapshots(st).map(x=>[x.date,x.recipeId,x.name,x.price,x.cost,x.margin,x.foodPct,
         isFinite(x.currentCost)?r2(x.currentCost):"",isFinite(x.costDelta)?r2(x.costDelta):"",
         isFinite(x.currentMargin)?r2(x.currentMargin):"",isFinite(x.marginDelta)?r2(x.marginDelta):""]))},
-    {name:"نظري وفعلي",rows:[["البند","القيمة","ملحوظة"],
-      ["الفترة",pc.label,""],["مخزون اول الفترة",pc.opening,"مدخل"],
-      ["مشتريات الفترة",pc.purchases,"مدخل"],["مخزون اخر الفترة",pc.closing,"مدخل"],
-      ["ايراد الفترة المستخدم",r2(pc.revenue),pc.revenueSource==="period"?"ايراد مدخل":"ايراد الاطباق لان ايراد الفترة صفر"],
-      ["نظري من الوصفات",r2(pc.theoretical),"مكونات فقط بلا تغليف"],
-      ["نظري % من الايراد",isFinite(pc.theoreticalPct)?r2(pc.theoreticalPct):"",""],
-      ["فعلي اول + مشتريات - اخر",r2(pc.actual),""],
-      ["فعلي % من الايراد",isFinite(pc.actualPct)?r2(pc.actualPct):"",""],
-      ["الفرق فعلي ناقص نظري",r2(pc.gap),""],
+    {name:"التكلفة المتوقعة والفعلية",rows:[["البند","القيمة","ملاحظة"],
+      ["اسم الفترة",pc.label,""],["مخزون أول الفترة",pc.opening,"قيمة مدخلة"],
+      ["مشتريات الفترة",pc.purchases,"قيمة مدخلة"],["مخزون آخر الفترة",pc.closing,"قيمة مدخلة"],
+      ["إيراد الفترة المستخدم في النسب",r2(pc.revenue),pc.revenueSource==="period"?"إيراد الفترة المدخل":"إيراد الأطباق لأن إيراد الفترة المدخل صفر"],
+      ["التكلفة المتوقعة من الوصفات",r2(pc.theoretical),"تكلفة مكونات فقط، دون تغليف ودون أجور"],
+      ["نسبة التكلفة المتوقعة من الإيراد %",isFinite(pc.theoreticalPct)?r2(pc.theoreticalPct):"",""],
+      ["التكلفة الفعلية من المخزون",r2(pc.actual),"مخزون أول الفترة زائد المشتريات ناقص مخزون آخر الفترة"],
+      ["نسبة التكلفة الفعلية من الإيراد %",isFinite(pc.actualPct)?r2(pc.actualPct):"",""],
+      ["الفرق بين الفعلية والمتوقعة",r2(pc.gap),""],
       ["الفرق نقاط مئوية",isFinite(pc.gapPctPoints)?r2(pc.gapPctPoints):"",""],
-      ["مفسر بسجل الهالك",r2(pc.explained),""],
-      ["غير مفسر",r2(pc.unexplained),""],["فحص صفر فرق",r2(pc.check),"فرق - مفسر - غير مفسر"],
-      ["الحكم",pc.verdict,""]]},
-    {name:"سجل الهالك",rows:[["الكود","التاريخ","السبب","القيمة","المسؤول","ملحوظة"]]
+      ["الجزء الموضح بسجل الهالك",r2(pc.explained),""],
+      ["الجزء غير الموضح",r2(pc.unexplained),""],["فحص التوازن",r2(pc.check),"الفرق ناقص الجزء الموضح ناقص الجزء غير الموضح، ويجب أن يساوي صفرا"],
+      ["النتيجة",pc.verdict,""]]},
+    {name:"سجل الهالك",rows:[["الكود","التاريخ","سبب الهالك","قيمة الهالك","المسؤول","ملاحظة"]]
       .concat((st.wasteLog||[]).map(w=>[w.id,w.date,w.reason,w.value,w.owner,w.note]))},
-    {name:"اختبارات العائد",rows:[["الكود","التاريخ","كود المكون","المكون","الوحدة","قبل التحضير","بعد التحضير","عائد %","هالك مقترح %","تكلفة وحدة بعد التحضير","القائم بالاختبار"]]
+    {name:"اختبارات نسبة الاستفادة",rows:[["الكود","التاريخ","كود المكون","المكون","الوحدة","الكمية قبل التحضير","الكمية بعد التحضير","نسبة الاستفادة بعد التحضير %","نسبة الهالك المقترحة %","تكلفة الوحدة بعد التحضير","القائم بالاختبار"]]
       .concat((st.yieldTests||[]).map(y=>{const k=yieldCalc(st,y);
         return [y.id,y.date,y.ingredientId,k.ingredientName,k.unit,y.apQty,y.epQty,
           isFinite(k.yieldPct)?r2(k.yieldPct):"",isFinite(k.suggestedWaste)?r2(k.suggestedWaste):"",
           isFinite(k.epUnitCost)?r2(k.epUnitCost):"",y.tester];}))},
-    {name:"بيانات موحدة",rows:stateToRows(st)}
   ];
 }
 function buildExcelXml(sheets){
@@ -1200,30 +1285,35 @@ function buildExcelXml(sheets){
     +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#31491F" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:WrapText="1"/></Style>'
     +'<Style ss:ID="band"><Interior ss:Color="#F6EAD0" ss:Pattern="Solid"/></Style>'
     +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
-    +'<Style ss:ID="numb"><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#F6EAD0" ss:Pattern="Solid"/></Style></Styles>';
+    +'<Style ss:ID="numb"><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#F6EAD0" ss:Pattern="Solid"/></Style>'
+    +'<Style ss:ID="date"><NumberFormat ss:Format="dd/mm/yyyy"/></Style>'
+    +'<Style ss:ID="dateb"><NumberFormat ss:Format="dd/mm/yyyy"/><Interior ss:Color="#F6EAD0" ss:Pattern="Solid"/></Style></Styles>';
   sheets.forEach(sh=>{
     const cols=Math.max(...sh.rows.map(r=>r.length),1);
     out+='<Worksheet ss:Name="'+escX(sh.name)+'"><Table>';
     for(let i=0;i<cols;i++){let w=14;sh.rows.forEach(r=>w=Math.max(w,Math.min(String(r[i]??"").length,42)));
       out+='<Column ss:Width="'+(w*7.5)+'"/>';}
     out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="title"><Data ss:Type="String">'
-      +escX("تكلفة الوصفات وهندسة القائمة v3 — "+sh.name+" — SAMPLE")+'</Data></Cell></Row>';
+      +escX("تكلفة الوصفات وتصنيف أطباق القائمة، الإصدار 3 — "+sh.name)+'</Data></Cell></Row>';
     sh.rows.forEach((r,ri)=>{
       out+="<Row>"+r.map(v=>{
         const isNum=typeof v==="number"&&isFinite(v);
-        const style=ri===0?"head":isNum?(ri%2?"numb":"num"):(ri%2?"band":"");
-        return '<Cell'+(style?' ss:StyleID="'+style+'"':"")+'><Data ss:Type="'+(isNum?"Number":"String")+'">'+escX(v)+"</Data></Cell>";
+        const isDate=typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&validDate(v);
+        const style=ri===0?"head":isDate?(ri%2?"dateb":"date"):isNum?(ri%2?"numb":"num"):(ri%2?"band":"");
+        const type=isDate?"DateTime":isNum?"Number":"String";
+        const val=isDate?v+"T00:00:00.000":v;
+        return '<Cell'+(style?' ss:StyleID="'+style+'"':"")+'><Data ss:Type="'+type+'">'+escX(val)+"</Data></Cell>";
       }).join("")+"</Row>";
     });
     out+="</Table></Worksheet>";
   });
   return out+"</Workbook>";
 }
-return {clone,num,validDate,parseNumAr,normHeader,emptyState,emptyPeriod,migrateState,
-  WASTE_REASONS,CLS_ACTION,ingById,recById,median,wouldCycle,hasCycle,recipeCalc,
+return {clone,num,validDate,fmtDateDMY,parseDateToISO,excelDateToISO,parseNumAr,normHeader,emptyState,emptyPeriod,migrateState,
+  WASTE_REASONS,CLS_LABEL,CLS_ACTION,ingById,recById,median,wouldCycle,hasCycle,recipeCalc,
   dishCalc,menuDishes,periodCalc,yieldCalc,
   comboCalc,channelCalc,scenarioCalc,validateState,CSV_HEAD,findHeaderRow,
-  importPreview,parseCSV,stateToRows,toCSV,makeBackup,restoreBackup,
+  importPreview,pickImportRows,parseCSV,stateToRows,toCSV,makeBackup,restoreBackup,
   makeSnapshots,compareSnapshots,exportSheets,buildExcelXml};
 })();
 if(typeof module !== "undefined" && module.exports) module.exports = CostingLogic;
@@ -1232,7 +1322,7 @@ if(typeof module !== "undefined" && module.exports) module.exports = CostingLogi
 <script>
 "use strict";
 const L = CostingLogic;
-const SEED = {"version":3,"mode":"sample","ingredients":[{"id":"I01","name":"صدور دجاج","category":"لحوم ودواجن","unit":"كجم","cost":185},{"id":"I02","name":"لحم بقري مفروم","category":"لحوم ودواجن","unit":"كجم","cost":340},{"id":"I03","name":"أرز بسمتي","category":"نشويات","unit":"كجم","cost":58},{"id":"I04","name":"بطاطس","category":"خضار","unit":"كجم","cost":22},{"id":"I05","name":"جبن موزاريلا","category":"ألبان","unit":"كجم","cost":290},{"id":"I06","name":"دقيق","category":"نشويات","unit":"كجم","cost":28},{"id":"I07","name":"زيت قلي","category":"دهون وصوصات","unit":"لتر","cost":72},{"id":"I08","name":"طماطم","category":"خضار","unit":"كجم","cost":18},{"id":"I09","name":"بصل","category":"خضار","unit":"كجم","cost":16},{"id":"I10","name":"خبز برجر","category":"مخبوزات","unit":"قطعة","cost":9},{"id":"I11","name":"صوص خاص","category":"دهون وصوصات","unit":"لتر","cost":95},{"id":"I12","name":"بيض","category":"ألبان","unit":"قطعة","cost":6.5},{"id":"I13","name":"سكر","category":"حلويات","unit":"كجم","cost":34},{"id":"I14","name":"شوكولاتة","category":"حلويات","unit":"كجم","cost":260},{"id":"I15","name":"كريمة طبخ","category":"ألبان","unit":"لتر","cost":110},{"id":"I16","name":"خس","category":"خضار","unit":"كجم","cost":30},{"id":"I17","name":"مكرونة","category":"نشويات","unit":"كجم","cost":45}],"recipes":[{"id":"R01","name":"برجر لحم كلاسيك","category":"رئيسي","price":225,"sold":420,"portions":1,"packaging":12,"kind":"dish"},{"id":"R02","name":"دجاج مقرمش","category":"رئيسي","price":195,"sold":510,"portions":1,"packaging":10,"kind":"dish"},{"id":"R03","name":"باستا كريمة بالدجاج","category":"رئيسي","price":210,"sold":180,"portions":1,"packaging":9,"kind":"dish"},{"id":"R04","name":"أرز دجاج مشوي","category":"رئيسي","price":165,"sold":380,"portions":1,"packaging":8,"kind":"dish"},{"id":"R05","name":"سلطة سيزر بالدجاج","category":"سلطات","price":160,"sold":140,"portions":1,"packaging":7,"kind":"dish"},{"id":"R06","name":"بطاطس بالجبن","category":"جانبي","price":95,"sold":460,"portions":1,"packaging":6,"kind":"dish"},{"id":"R07","name":"براوني شوكولاتة","category":"حلو","price":85,"sold":95,"portions":1,"packaging":5,"kind":"dish"},{"id":"R08","name":"شكشوكة بالجبن","category":"فطور","price":75,"sold":70,"portions":1,"packaging":6,"kind":"dish"},{"id":"R09","name":"صوص خاص محضر — وصفة فرعية SAMPLE","category":"تحضيرات","price":0,"sold":0,"portions":10,"packaging":0,"kind":"sub"}],"lines":[{"id":"L01","recipeId":"R01","qty":0.18,"waste":5,"refType":"ingredient","refId":"I02"},{"id":"L02","recipeId":"R01","qty":1,"waste":0,"refType":"ingredient","refId":"I10"},{"id":"L03","recipeId":"R01","qty":0.04,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L04","recipeId":"R01","qty":0.15,"waste":8,"refType":"ingredient","refId":"I04"},{"id":"L05","recipeId":"R01","qty":0.03,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L06","recipeId":"R01","qty":0.03,"waste":10,"refType":"ingredient","refId":"I16"},{"id":"L07","recipeId":"R02","qty":0.22,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L08","recipeId":"R02","qty":0.06,"waste":5,"refType":"ingredient","refId":"I06"},{"id":"L09","recipeId":"R02","qty":0.05,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L10","recipeId":"R02","qty":0.18,"waste":8,"refType":"ingredient","refId":"I04"},{"id":"L11","recipeId":"R02","qty":0.04,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L12","recipeId":"R03","qty":0.15,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L13","recipeId":"R03","qty":0.12,"waste":2,"refType":"ingredient","refId":"I17"},{"id":"L14","recipeId":"R03","qty":0.12,"waste":3,"refType":"ingredient","refId":"I15"},{"id":"L15","recipeId":"R03","qty":0.05,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L16","recipeId":"R04","qty":0.18,"waste":3,"refType":"ingredient","refId":"I03"},{"id":"L17","recipeId":"R04","qty":0.18,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L18","recipeId":"R04","qty":0.05,"waste":12,"refType":"ingredient","refId":"I09"},{"id":"L19","recipeId":"R04","qty":0.08,"waste":10,"refType":"ingredient","refId":"I08"},{"id":"L20","recipeId":"R04","qty":0.02,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L21","recipeId":"R05","qty":0.12,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L22","recipeId":"R05","qty":0.15,"waste":15,"refType":"ingredient","refId":"I16"},{"id":"L23","recipeId":"R05","qty":0.03,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L24","recipeId":"R05","qty":0.05,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L25","recipeId":"R06","qty":0.3,"waste":8,"refType":"ingredient","refId":"I04"},{"id":"L26","recipeId":"R06","qty":0.08,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L27","recipeId":"R06","qty":0.04,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L28","recipeId":"R06","qty":0.04,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L29","recipeId":"R07","qty":0.06,"waste":2,"refType":"ingredient","refId":"I14"},{"id":"L30","recipeId":"R07","qty":0.05,"waste":1,"refType":"ingredient","refId":"I13"},{"id":"L31","recipeId":"R07","qty":1,"waste":0,"refType":"ingredient","refId":"I12"},{"id":"L32","recipeId":"R07","qty":0.04,"waste":5,"refType":"ingredient","refId":"I06"},{"id":"L33","recipeId":"R07","qty":0.03,"waste":3,"refType":"ingredient","refId":"I15"},{"id":"L34","recipeId":"R08","qty":3,"waste":0,"refType":"ingredient","refId":"I12"},{"id":"L35","recipeId":"R08","qty":0.15,"waste":10,"refType":"ingredient","refId":"I08"},{"id":"L36","recipeId":"R08","qty":0.06,"waste":12,"refType":"ingredient","refId":"I09"},{"id":"L37","recipeId":"R08","qty":0.02,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L38","recipeId":"R08","qty":0.015,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L39","recipeId":"R09","refType":"ingredient","refId":"I11","qty":0.5,"waste":3},{"id":"L40","recipeId":"R09","refType":"ingredient","refId":"I15","qty":0.2,"waste":3},{"id":"L41","recipeId":"R09","refType":"ingredient","refId":"I09","qty":0.1,"waste":12}],"combos":[{"id":"C01","name":"كومبو برجر وبطاطس SAMPLE","price":289,"sold":120,"items":[{"recipeId":"R01","qty":1},{"recipeId":"R06","qty":1}]},{"id":"C02","name":"كومبو دجاج عائلي SAMPLE","price":599,"sold":45,"items":[{"recipeId":"R02","qty":2},{"recipeId":"R06","qty":1},{"recipeId":"R07","qty":2}]}],"channels":[{"id":"CH1","name":"صالة SAMPLE","commissionPct":0,"deliveryFee":0},{"id":"CH2","name":"تطبيق توصيل SAMPLE","commissionPct":25,"deliveryFee":15},{"id":"CH3","name":"توصيل خاص SAMPLE","commissionPct":0,"deliveryFee":25}],"snapshots":[{"id":"S01","date":"2026-12-20","recipeId":"R01","name":"برجر لحم كلاسيك","price":225,"cost":88.14,"margin":136.86,"foodPct":39.2},{"id":"S02","date":"2026-12-20","recipeId":"R02","name":"دجاج مقرمش","price":195,"cost":55.32,"margin":139.68,"foodPct":28.4},{"id":"S03","date":"2026-12-20","recipeId":"R03","name":"باستا كريمة بالدجاج","price":210,"cost":60.87,"margin":149.13,"foodPct":29.0},{"id":"S04","date":"2026-12-20","recipeId":"R04","name":"أرز دجاج مشوي","price":165,"cost":48.51,"margin":116.49,"foodPct":29.4},{"id":"S05","date":"2026-12-20","recipeId":"R05","name":"سلطة سيزر بالدجاج","price":160,"cost":41.04,"margin":118.96,"foodPct":25.7},{"id":"S06","date":"2026-12-20","recipeId":"R06","name":"بطاطس بالجبن","price":95,"cost":36.07,"margin":58.93,"foodPct":38.0},{"id":"S07","date":"2026-12-20","recipeId":"R07","name":"براوني شوكولاتة","price":85,"cost":27.28,"margin":57.72,"foodPct":32.1},{"id":"S08","date":"2026-12-20","recipeId":"R08","name":"شكشوكة بالجبن","price":75,"cost":29.17,"margin":45.83,"foodPct":38.9}],"period":{"label":"فترة SAMPLE اربعة اسابيع","opening":28500,"purchases":148000,"closing":33550.11,"revenue":373875},"wasteLog":[{"id":"W01","date":"2026-12-22","reason":"هالك تالف","value":6200,"owner":"شيف SAMPLE","note":"خضار ودجاج تالف مسجل SAMPLE"},{"id":"W02","date":"2026-12-24","reason":"تحضير زائد","value":3100,"owner":"مطبخ SAMPLE","note":"تحضير اكثر من الطلب SAMPLE"},{"id":"W03","date":"2026-12-26","reason":"وجبات موظفين وضيافة","value":2400,"owner":"ادارة SAMPLE","note":"وجبات مسجلة SAMPLE"}],"yieldTests":[{"id":"Y01","date":"2026-12-21","ingredientId":"I01","apQty":10,"epQty":8.2,"tester":"شيف SAMPLE"},{"id":"Y02","date":"2026-12-23","ingredientId":"I04","apQty":20,"epQty":17.6,"tester":"مطبخ SAMPLE"},{"id":"Y03","date":"2026-12-25","ingredientId":"I16","apQty":5,"epQty":4.25,"tester":"شيف SAMPLE"}]};
+const SEED = {"version":3,"mode":"sample","ingredients":[{"id":"I01","name":"صدور دجاج","category":"لحوم ودواجن","unit":"كجم","cost":185},{"id":"I02","name":"لحم بقري مفروم","category":"لحوم ودواجن","unit":"كجم","cost":340},{"id":"I03","name":"أرز بسمتي","category":"نشويات","unit":"كجم","cost":58},{"id":"I04","name":"بطاطس","category":"خضار","unit":"كجم","cost":22},{"id":"I05","name":"جبن موزاريلا","category":"ألبان","unit":"كجم","cost":290},{"id":"I06","name":"دقيق","category":"نشويات","unit":"كجم","cost":28},{"id":"I07","name":"زيت قلي","category":"دهون وصوصات","unit":"لتر","cost":72},{"id":"I08","name":"طماطم","category":"خضار","unit":"كجم","cost":18},{"id":"I09","name":"بصل","category":"خضار","unit":"كجم","cost":16},{"id":"I10","name":"خبز برجر","category":"مخبوزات","unit":"قطعة","cost":9},{"id":"I11","name":"صوص خاص","category":"دهون وصوصات","unit":"لتر","cost":95},{"id":"I12","name":"بيض","category":"ألبان","unit":"قطعة","cost":6.5},{"id":"I13","name":"سكر","category":"حلويات","unit":"كجم","cost":34},{"id":"I14","name":"شوكولاتة","category":"حلويات","unit":"كجم","cost":260},{"id":"I15","name":"كريمة طبخ","category":"ألبان","unit":"لتر","cost":110},{"id":"I16","name":"خس","category":"خضار","unit":"كجم","cost":30},{"id":"I17","name":"مكرونة","category":"نشويات","unit":"كجم","cost":45}],"recipes":[{"id":"R01","name":"برجر لحم كلاسيك","category":"رئيسي","price":225,"sold":420,"portions":1,"packaging":12,"kind":"dish"},{"id":"R02","name":"دجاج مقرمش","category":"رئيسي","price":195,"sold":510,"portions":1,"packaging":10,"kind":"dish"},{"id":"R03","name":"باستا كريمة بالدجاج","category":"رئيسي","price":210,"sold":180,"portions":1,"packaging":9,"kind":"dish"},{"id":"R04","name":"أرز دجاج مشوي","category":"رئيسي","price":165,"sold":380,"portions":1,"packaging":8,"kind":"dish"},{"id":"R05","name":"سلطة سيزر بالدجاج","category":"سلطات","price":160,"sold":140,"portions":1,"packaging":7,"kind":"dish"},{"id":"R06","name":"بطاطس بالجبن","category":"جانبي","price":95,"sold":460,"portions":1,"packaging":6,"kind":"dish"},{"id":"R07","name":"براوني شوكولاتة","category":"حلو","price":85,"sold":95,"portions":1,"packaging":5,"kind":"dish"},{"id":"R08","name":"شكشوكة بالجبن","category":"فطور","price":75,"sold":70,"portions":1,"packaging":6,"kind":"dish"},{"id":"R09","name":"صوص خاص محضر — وصفة فرعية SAMPLE","category":"تحضيرات","price":0,"sold":0,"portions":10,"packaging":0,"kind":"sub"}],"lines":[{"id":"L01","recipeId":"R01","qty":0.18,"waste":5,"refType":"ingredient","refId":"I02"},{"id":"L02","recipeId":"R01","qty":1,"waste":0,"refType":"ingredient","refId":"I10"},{"id":"L03","recipeId":"R01","qty":0.04,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L04","recipeId":"R01","qty":0.15,"waste":8,"refType":"ingredient","refId":"I04"},{"id":"L05","recipeId":"R01","qty":0.03,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L06","recipeId":"R01","qty":0.03,"waste":10,"refType":"ingredient","refId":"I16"},{"id":"L07","recipeId":"R02","qty":0.22,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L08","recipeId":"R02","qty":0.06,"waste":5,"refType":"ingredient","refId":"I06"},{"id":"L09","recipeId":"R02","qty":0.05,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L10","recipeId":"R02","qty":0.18,"waste":8,"refType":"ingredient","refId":"I04"},{"id":"L11","recipeId":"R02","qty":0.04,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L12","recipeId":"R03","qty":0.15,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L13","recipeId":"R03","qty":0.12,"waste":2,"refType":"ingredient","refId":"I17"},{"id":"L14","recipeId":"R03","qty":0.12,"waste":3,"refType":"ingredient","refId":"I15"},{"id":"L15","recipeId":"R03","qty":0.05,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L16","recipeId":"R04","qty":0.18,"waste":3,"refType":"ingredient","refId":"I03"},{"id":"L17","recipeId":"R04","qty":0.18,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L18","recipeId":"R04","qty":0.05,"waste":12,"refType":"ingredient","refId":"I09"},{"id":"L19","recipeId":"R04","qty":0.08,"waste":10,"refType":"ingredient","refId":"I08"},{"id":"L20","recipeId":"R04","qty":0.02,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L21","recipeId":"R05","qty":0.12,"waste":8,"refType":"ingredient","refId":"I01"},{"id":"L22","recipeId":"R05","qty":0.15,"waste":15,"refType":"ingredient","refId":"I16"},{"id":"L23","recipeId":"R05","qty":0.03,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L24","recipeId":"R05","qty":0.05,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L25","recipeId":"R06","qty":0.3,"waste":8,"refType":"ingredient","refId":"I04"},{"id":"L26","recipeId":"R06","qty":0.08,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L27","recipeId":"R06","qty":0.04,"waste":3,"refType":"ingredient","refId":"I11"},{"id":"L28","recipeId":"R06","qty":0.04,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L29","recipeId":"R07","qty":0.06,"waste":2,"refType":"ingredient","refId":"I14"},{"id":"L30","recipeId":"R07","qty":0.05,"waste":1,"refType":"ingredient","refId":"I13"},{"id":"L31","recipeId":"R07","qty":1,"waste":0,"refType":"ingredient","refId":"I12"},{"id":"L32","recipeId":"R07","qty":0.04,"waste":5,"refType":"ingredient","refId":"I06"},{"id":"L33","recipeId":"R07","qty":0.03,"waste":3,"refType":"ingredient","refId":"I15"},{"id":"L34","recipeId":"R08","qty":3,"waste":0,"refType":"ingredient","refId":"I12"},{"id":"L35","recipeId":"R08","qty":0.15,"waste":10,"refType":"ingredient","refId":"I08"},{"id":"L36","recipeId":"R08","qty":0.06,"waste":12,"refType":"ingredient","refId":"I09"},{"id":"L37","recipeId":"R08","qty":0.02,"waste":2,"refType":"ingredient","refId":"I05"},{"id":"L38","recipeId":"R08","qty":0.015,"waste":10,"refType":"ingredient","refId":"I07"},{"id":"L39","recipeId":"R09","refType":"ingredient","refId":"I11","qty":0.5,"waste":3},{"id":"L40","recipeId":"R09","refType":"ingredient","refId":"I15","qty":0.2,"waste":3},{"id":"L41","recipeId":"R09","refType":"ingredient","refId":"I09","qty":0.1,"waste":12}],"combos":[{"id":"C01","name":"وجبة مجمعة برجر وبطاطس SAMPLE","price":289,"sold":120,"items":[{"recipeId":"R01","qty":1},{"recipeId":"R06","qty":1}]},{"id":"C02","name":"وجبة مجمعة دجاج عائلي SAMPLE","price":599,"sold":45,"items":[{"recipeId":"R02","qty":2},{"recipeId":"R06","qty":1},{"recipeId":"R07","qty":2}]}],"channels":[{"id":"CH1","name":"صالة SAMPLE","commissionPct":0,"deliveryFee":0},{"id":"CH2","name":"تطبيق توصيل SAMPLE","commissionPct":25,"deliveryFee":15},{"id":"CH3","name":"توصيل خاص SAMPLE","commissionPct":0,"deliveryFee":25}],"snapshots":[{"id":"S01","date":"2026-12-20","recipeId":"R01","name":"برجر لحم كلاسيك","price":225,"cost":88.14,"margin":136.86,"foodPct":39.2},{"id":"S02","date":"2026-12-20","recipeId":"R02","name":"دجاج مقرمش","price":195,"cost":55.32,"margin":139.68,"foodPct":28.4},{"id":"S03","date":"2026-12-20","recipeId":"R03","name":"باستا كريمة بالدجاج","price":210,"cost":60.87,"margin":149.13,"foodPct":29.0},{"id":"S04","date":"2026-12-20","recipeId":"R04","name":"أرز دجاج مشوي","price":165,"cost":48.51,"margin":116.49,"foodPct":29.4},{"id":"S05","date":"2026-12-20","recipeId":"R05","name":"سلطة سيزر بالدجاج","price":160,"cost":41.04,"margin":118.96,"foodPct":25.7},{"id":"S06","date":"2026-12-20","recipeId":"R06","name":"بطاطس بالجبن","price":95,"cost":36.07,"margin":58.93,"foodPct":38.0},{"id":"S07","date":"2026-12-20","recipeId":"R07","name":"براوني شوكولاتة","price":85,"cost":27.28,"margin":57.72,"foodPct":32.1},{"id":"S08","date":"2026-12-20","recipeId":"R08","name":"شكشوكة بالجبن","price":75,"cost":29.17,"margin":45.83,"foodPct":38.9}],"period":{"label":"فترة SAMPLE أربعة أسابيع","opening":28500,"purchases":148000,"closing":33550.11,"revenue":373875},"wasteLog":[{"id":"W01","date":"2026-12-22","reason":"هالك تالف","value":6200,"owner":"شيف SAMPLE","note":"خضار ودجاج تالف مسجل SAMPLE"},{"id":"W02","date":"2026-12-24","reason":"تحضير زائد","value":3100,"owner":"مطبخ SAMPLE","note":"تحضير أكثر من الطلب SAMPLE"},{"id":"W03","date":"2026-12-26","reason":"وجبات موظفين وضيافة","value":2400,"owner":"ادارة SAMPLE","note":"وجبات مسجلة SAMPLE"}],"yieldTests":[{"id":"Y01","date":"2026-12-21","ingredientId":"I01","apQty":10,"epQty":8.2,"tester":"شيف SAMPLE"},{"id":"Y02","date":"2026-12-23","ingredientId":"I04","apQty":20,"epQty":17.6,"tester":"مطبخ SAMPLE"},{"id":"Y03","date":"2026-12-25","ingredientId":"I16","apQty":5,"epQty":4.25,"tester":"شيف SAMPLE"}]};
 const LS_KEY="recipe-menu-costing-v1";
 const THEME_KEY="recipe-menu-costing-theme";
 try{if(localStorage.getItem(THEME_KEY)==="dark")document.documentElement.dataset.theme="dark";}catch(e){}
@@ -1251,13 +1341,14 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
 const money=n=>fmt(n,2)+" ج.م";
 const pct=n=>Number.isFinite(n)?fmt(n,1)+"%":"—";
-const CLS={star:["نجم","star","#e8a90c"],plow:["حصان شغل","plow","#49662f"],puzzle:["لغز","puzzle","#315f8f"],dog:["كلب","dog","#b3402a"]};
+const CLS={star:[L.CLS_LABEL.star,"star","#e8a90c"],plow:[L.CLS_LABEL.plow,"plow","#49662f"],puzzle:[L.CLS_LABEL.puzzle,"puzzle","#315f8f"],dog:[L.CLS_LABEL.dog,"dog","#b3402a"]};
+const fmtDate=v=>L.fmtDateDMY(v);
 function nextId(prefix,arr){let n=arr.length+1;while(arr.some(x=>x.id===prefix+String(n).padStart(2,"0")))n++;return prefix+String(n).padStart(2,"0");}
 /* apply a mutation to a candidate copy, validate strictly, then commit */
 function commit(mutator,msg){
   const cand=clone(state); mutator(cand);
   const errs=L.validateState(cand);
-  if(errs.length){toast("رفض الحفظ: "+errs.slice(0,3).join("، "));return false;}
+  if(errs.length){toast("لم يتم الحفظ: "+errs.slice(0,3).join("، "));return false;}
   if(cand.mode==="sample"||cand.mode==="empty") cand.mode="real";
   state=cand; save(); render();
   if(msg) toast(msg);
@@ -1272,14 +1363,14 @@ function filtered(ds){
   return out;
 }
 function render(){
-  const modeText={sample:"وضع SAMPLE التجريبي الموسوم",empty:"بداية فارغة",
-    real:"بيانات فعلية محلية",migrated:"بيانات محفوظة من النسخة السابقة"}[state.mode]||state.mode;
+  const modeText={sample:"بيانات SAMPLE التجريبية",empty:"بداية بصفحة فارغة",
+    real:"بيانات فعلية محفوظة في هذا المتصفح",migrated:"بيانات محفوظة من النسخة السابقة"}[state.mode]||state.mode;
   $("modeBadge").textContent=modeText;
   $("modeBanner").textContent = state.mode==="sample"
-    ? "تنبيه SAMPLE: كل المكونات والاسعار والكميات المباعة هنا خيالية للتوضيح والتعليم، وليست بيانات اي مطعم حقيقي. امسحها او استبدلها قبل الشغل الحقيقي."
+    ? "تنبيه: هذه بيانات SAMPLE التجريبية. كل المكونات والأسعار والكميات المباعة هنا خيالية للتوضيح والتعليم، وليست بيانات أي مطعم حقيقي. امسحها أو استبدلها قبل العمل الحقيقي."
     : state.mode==="empty"
-    ? "البداية فارغة للمستخدم الجديد. حمل بيانات SAMPLE الاختيارية الموسومة للتجربة، او ابدا بمكوناتك واطباقك من النماذج بالاسفل."
-    : "بياناتك محفوظة في هذا المتصفح فقط. خذ نسخة JSON احتياطية دوريا من قسم البيانات.";
+    ? "يبدأ المستخدم الجديد بصفحة فارغة. حمل بيانات SAMPLE التجريبية الموضحة للتجربة، أو ابدأ بمكوناتك وأطباقك من النماذج في الأسفل. كل التواريخ هنا بصيغة يوم/شهر/سنة."
+    : "بياناتك محفوظة في هذا المتصفح فقط. نزل نسخة احتياطية JSON من وقت إلى آخر من قسم البيانات.";
   const {ds,categories}=L.menuDishes(state);
   const revenue=ds.reduce((s,d)=>s+d.revenue,0), ingCost=ds.reduce((s,d)=>s+d.ingredientCost,0);
   const packCost=ds.reduce((s,d)=>s+d.packagingCost,0);
@@ -1289,12 +1380,12 @@ function render(){
   const subs=state.recipes.filter(r=>r.kind==="sub").length;
   $("plateFood").textContent=pct(wFood);
   const kpis=[
-    ["اطباق في القائمة",ds.length,"و "+subs+" وصفة فرعية • "+state.ingredients.length+" مكون • "+state.lines.length+" بند"],
-    ["ايراد الفترة",money(revenue),"سعر البيع × وحدات مباعة"],
-    ["تكلفة مكونات الفترة",money(ingCost),"تكلفة الطبق × وحدات مباعة"],
-    ["هامش بعد المكونات",money(profit),"وبعد التغليف: "+money(profit-packCost)],
-    ["تكلفة طعام مرجحة",pct(wFood),"اجمالي المكونات ÷ اجمالي الايراد"],
-    ["نجوم القائمة",stars,best?("الاعلى ربح فترة: "+best.name):"لا اطباق بعد — حمل SAMPLE او اضف طبقا"]
+    ["أطباق في القائمة",ds.length,subs+" وصفة فرعية، و"+state.ingredients.length+" مكون، و"+state.lines.length+" بند وصفة"],
+    ["إيراد الفترة",money(revenue),"سعر البيع في عدد الوحدات المباعة"],
+    ["تكلفة مكونات الفترة",money(ingCost),"تكلفة مكونات الطبق في عدد الوحدات المباعة"],
+    ["الهامش بعد تكلفة المكونات",money(profit),"والهامش بعد التغليف: "+money(profit-packCost)],
+    ["نسبة تكلفة الطعام المرجحة",pct(wFood),"إجمالي تكلفة المكونات مقسوما على إجمالي الإيراد"],
+    ["أطباق نجوم: شعبية وعالية الهامش",stars,best?("أعلى ربح في الفترة: "+best.name):"لا توجد أطباق بعد. حمل بيانات SAMPLE التجريبية أو أضف طبقا"]
   ];
   $("kpis").innerHTML=kpis.map(k=>`<div class="kpi"><div class="label">${esc(k[0])}</div><div class="value">${esc(k[1])}</div><div class="hint">${esc(k[2])}</div></div>`).join("");
   const cats=[...new Set(ds.map(r=>r.category).filter(Boolean))];
@@ -1308,18 +1399,18 @@ function render(){
     <td class="num ${d.food<=32?"food-good":d.food<=38?"food-mid":"food-high"}">${pct(d.food)}</td>
     <td class="num">${fmt(d.margin)}</td><td class="num">${fmt(d.marginAfterPack)}</td>
     <td class="num">${fmt(d.sold,0)}</td>
-    <td class="num">${pct(d.mixPct)}<br><small>الحد ${pct(d.popHurdle)}</small></td>
-    <td class="num">${fmt(d.marginLine)}<br><small>${d.categorySize} طبق بالفئة</small></td>
+    <td class="num">${pct(d.mixPct)}<br><small>حد الشعبية ${pct(d.popHurdle)}</small></td>
+    <td class="num">${fmt(d.marginLine)}<br><small>عدد أطباق الفئة ${d.categorySize}</small></td>
     <td class="num">${fmt(d.profit,0)}</td>
     <td><span class="badge ${CLS[d.cls][1]}">${CLS[d.cls][0]}</span><br><small>${esc(d.clsAction)}</small>
-        ${d.smallCategory?'<br><small>فئة صغيرة: الحكم ضعيف</small>':""}</td>
+        ${d.smallCategory?'<br><small>فئة صغيرة: النتيجة غير مؤكدة لقلة عدد الأطباق</small>':""}</td>
     <td><button class="btn-ghost btn-small" data-edit-rec="${esc(d.id)}">تعديل</button>
         <button class="btn-ghost btn-small" data-view-rec="${esc(d.id)}">الوصفة</button>
         <button class="btn-red btn-small" data-del-rec="${esc(d.id)}">حذف</button></td></tr>`).join("")
-    :'<tr><td colspan="15" class="empty">لا اطباق مطابقة — غير الفلاتر، او حمل SAMPLE، او اضف طبقا جديدا.</td></tr>';
+    :'<tr><td colspan="15" class="empty">لا توجد أطباق مطابقة. غير شروط التصفية، أو حمل بيانات SAMPLE التجريبية، أو أضف طبقا جديدا.</td></tr>';
   const smallCats=categories.filter(c=>c.smallCategory);
-  $("dishCount").textContent=`عرض ${rows.length} من ${ds.length} طبق • التصنيف داخل كل فئة: حد شعبية 70% من الحصة المتساوية وخط هامش مرجح بالمبيعات • الاجور غير داخلة في الهامش`
-    +(smallCats.length?` • تنبيه: ${smallCats.length} فئة اقل من 3 اطباق (${smallCats.map(c=>c.category).join("، ")}) حكمها ضعيف`:"");
+  $("dishCount").textContent=`يتم عرض ${rows.length} من ${ds.length} طبق. التصنيف داخل كل فئة: حد الشعبية 70% من الحصة المتساوية، ومتوسط هامش الفئة مرجح بالمبيعات. الأجور غير داخلة في الهامش.`
+    +(smallCats.length?` تنبيه: توجد ${smallCats.length} فئة أقل من 3 أطباق (${smallCats.map(c=>c.category).join("، ")})، ونتيجتها غير مؤكدة لقلة عدد الأطباق.`:"");
   renderCharts(ds);
   syncSelects();
   renderBom(ds); renderIngredients(); renderScenario(); renderCombos(ds);
@@ -1328,8 +1419,8 @@ function render(){
 }
 function renderCharts(ds){
   if(!ds.length){
-    $("foodChart").innerHTML='<p class="empty">لا بيانات بعد</p>';
-    $("matrixChart").innerHTML='<p class="empty">لا بيانات بعد</p>';
+    $("foodChart").innerHTML='<p class="empty">لا توجد بيانات بعد</p>';
+    $("matrixChart").innerHTML='<p class="empty">لا توجد بيانات بعد</p>';
   }else{
     const W=640,rowH=34,H=ds.length*rowH+36,maxF=Math.max(50,...ds.map(d=>d.food||0));
     const x0=150,x1=W-56,scale=v=>x0+(v/maxF)*(x1-x0);
@@ -1343,12 +1434,12 @@ function renderCharts(ds){
     const MW=640,MH=400,pad=52;
     const maxS=100, maxM=Math.max(10,...ds.map(d=>d.margin))*1.15, minM=Math.min(0,...ds.map(d=>d.margin));
     const X=v=>pad+(Math.min(v,maxS)/maxS)*(MW-pad-18), Y=v=>MH-pad-((v-minM)/(maxM-minM))*(MH-pad-24);
-    let m=`<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="مصفوفة هندسة القائمة">`;
+    let m=`<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="رسم تصنيف أطباق القائمة">`;
     m+=`<line x1="${pad}" y1="${MH-pad}" x2="${MW-18}" y2="${MH-pad}" stroke="currentColor" opacity=".45"/><line x1="${pad}" y1="14" x2="${pad}" y2="${MH-pad}" stroke="currentColor" opacity=".45"/>`;
     [0,25,50,75,100].forEach(v=>{m+=`<text x="${X(v)}" y="${MH-pad+20}" font-size="13" fill="currentColor" opacity=".7" text-anchor="middle">${v}%</text>`;});
-    m+=`<text x="${MW-24}" y="${MH-8}" font-size="13" fill="currentColor" opacity=".7" text-anchor="end">حصة الفئة %</text>`;
-    m+=`<text x="14" y="24" font-size="13" fill="currentColor" opacity=".7">هامش ج.م</text>`;
-    ds.forEach(d=>{m+=`<circle cx="${X(d.mixPct)}" cy="${Y(d.margin)}" r="10" fill="${CLS[d.cls][2]}" stroke="#fff8e8" stroke-width="2.5"><title>${esc(d.name)} — حصة فئة ${pct(d.mixPct)} وحدها ${pct(d.popHurdle)}، هامش ${fmt(d.margin)} وخط فئته ${fmt(d.marginLine)} — ${esc(d.clsAction)}${d.smallCategory?" — فئة صغيرة حكمها ضعيف":""}</title></circle>`;
+    m+=`<text x="${MW-24}" y="${MH-8}" font-size="13" fill="currentColor" opacity=".7" text-anchor="end">حصة الطبق من مبيعات فئته %</text>`;
+    m+=`<text x="14" y="24" font-size="13" fill="currentColor" opacity=".7">هامش الطبق بالجنيه</text>`;
+    ds.forEach(d=>{m+=`<circle cx="${X(d.mixPct)}" cy="${Y(d.margin)}" r="10" fill="${CLS[d.cls][2]}" stroke="#fff8e8" stroke-width="2.5"><title>${esc(d.name)} — حصة الطبق من مبيعات فئته ${pct(d.mixPct)} وحد الشعبية ${pct(d.popHurdle)}، والهامش ${fmt(d.margin)} وخط فئته ${fmt(d.marginLine)} — ${esc(d.clsAction)}${d.smallCategory?" — فئة صغيرة نتيجتها غير مؤكدة لقلة عدد الأطباق":""}</title></circle>`;
       m+=`<text x="${X(d.mixPct)}" y="${Y(d.margin)-15}" font-size="13" font-weight="bold" fill="currentColor" text-anchor="middle">${esc(d.id)}</text>`;});
     $("matrixChart").innerHTML=m+"</svg>";
   }
@@ -1363,16 +1454,16 @@ function syncSelects(){
   const keep=(id,html)=>{const el=$(id),v=el.value;el.innerHTML=html;
     if([...el.options].some(o=>o.value===v))el.value=v;};
   const recOpts=state.recipes.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.id)})${r.kind==="sub"?" — فرعية":""}</option>`).join("");
-  keep("selRecipe",recOpts||'<option value="">لا وصفات</option>');
+  keep("selRecipe",recOpts||'<option value="">لا توجد وصفات بعد</option>');
   keep("lineRecipe",recOpts);
   const dishOpts=state.recipes.filter(r=>r.kind!=="sub")
     .map(r=>`<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.id)})</option>`).join("");
-  keep("ciDish",dishOpts); keep("selChannelDish",dishOpts||'<option value="">لا اطباق</option>');
+  keep("ciDish",dishOpts); keep("selChannelDish",dishOpts||'<option value="">لا توجد أطباق بعد</option>');
   keep("ciCombo",state.combos.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.id)})</option>`).join(""));
-  keep("scShockIng",'<option value="">بدون صدمة محددة</option>'+
+  keep("scShockIng",'<option value="">دون مكون محدد</option>'+
     state.ingredients.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} (${esc(i.id)})</option>`).join(""));
   keep("yieldIngredient",state.ingredients.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} (${esc(i.id)})</option>`).join("")
-    ||'<option value="">لا مكونات بعد</option>');
+    ||'<option value="">لا توجد مكونات بعد</option>');
   syncLineRefOptions();
 }
 function syncLineRefOptions(){
@@ -1381,7 +1472,7 @@ function syncLineRefOptions(){
     el.innerHTML=state.recipes.filter(r=>r.kind==="sub").map(r=>{
       const c=L.recipeCalc(state,r).cost;
       return `<option value="${esc(r.id)}">${esc(r.name)} — ${fmt(c)} ج.م/حصة</option>`;}).join("")
-      ||'<option value="">لا وصفات فرعية بعد</option>';
+      ||'<option value="">لا توجد وصفات فرعية بعد</option>';
   }else{
     el.innerHTML=state.ingredients.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} — ${fmt(i.cost)} ج.م/${esc(i.unit)}</option>`).join("")
       ||'<option value="">لا مكونات بعد</option>';
@@ -1391,17 +1482,17 @@ function syncLineRefOptions(){
 function renderBom(ds){
   const id=$("selRecipe").value||(state.recipes[0]&&state.recipes[0].id);
   const r=state.recipes.find(x=>x.id===id);
-  if(!r){$("bomSummary").innerHTML='<p class="empty">لا وصفة معروضة — اضف طبقا او وصفة فرعية اولا.</p>';$("bomRows").innerHTML="";return;}
+  if(!r){$("bomSummary").innerHTML='<p class="empty">لا توجد وصفة معروضة. أضف طبقا أو وصفة فرعية أولا.</p>';$("bomRows").innerHTML="";return;}
   if($("selRecipe").value!==r.id)$("selRecipe").value=r.id;
   const rc=L.recipeCalc(state,r);
   const d=ds.find(x=>x.id===r.id);
   $("bomSummary").innerHTML=`<h3>${esc(r.name)} ${r.kind==="sub"?'<span class="badge sub-badge">وصفة فرعية</span>':(d?`<span class="badge ${CLS[d.cls][1]}">${CLS[d.cls][0]}</span>`:"")}
     <button class="btn-ghost btn-small" data-edit-rec="${esc(r.id)}">تعديل الوصفة</button>
     <button class="btn-red btn-small" data-del-rec="${esc(r.id)}">حذف الوصفة</button></h3>
-    <p class="sub">مجموع بنود الدفعة <b class="num">${fmt(rc.batch)}</b> ج.م ÷ ${rc.portions} حصة = تكلفة حصة <b class="num">${fmt(rc.cost)}</b> ج.م
-    ${d?`• سعر ${money(d.price)} • تغليف ${money(d.packaging)} • تكلفة طعام <b>${pct(d.food)}</b> • هامش <b>${money(d.margin)}</b> • مباع ${fmt(d.sold,0)} وحدة`:"• تدخل هذه التكلفة كبند في الاطباق التي تستخدمها"}</p>`;
+    <p class="sub">مجموع بنود الدفعة <b class="num">${fmt(rc.batch)}</b> ج.م مقسوما على ${rc.portions} حصة يساوي تكلفة الحصة <b class="num">${fmt(rc.cost)}</b> ج.م
+    ${d?`سعر البيع ${money(d.price)}، وتكلفة التغليف ${money(d.packaging)}، ونسبة تكلفة الطعام <b>${pct(d.food)}</b>، والهامش قبل التغليف <b>${money(d.margin)}</b>، والوحدات المباعة ${fmt(d.sold,0)}`:"تدخل تكلفة الحصة من هذه الوصفة الفرعية كبند في الأطباق التي تستخدمها"}</p>`;
   $("bomRows").innerHTML=rc.lines.length?rc.lines.map(l=>`<tr>
-    <td><b>${esc(l.refName||"مرجع محذوف")}</b><br><small>${esc(l.refId)}</small></td>
+    <td><b>${esc(l.refName||"سجل محذوف")}</b><br><small>${esc(l.refId)}</small></td>
     <td>${l.refType==="subrecipe"?'<span class="badge sub-badge">وصفة فرعية</span>':"مكون"}</td>
     <td>${esc(l.unit||"—")}</td>
     <td class="num">${fmt(l.qty,3)}</td><td class="num">${pct(l.waste)}</td><td class="num">${fmt(l.gross,4)}</td>
@@ -1409,7 +1500,7 @@ function renderBom(ds){
     <td class="num">${rc.batch>0?pct(l.cost/rc.batch*100):"—"}</td>
     <td><button class="btn-ghost btn-small" data-edit-line="${esc(l.id)}">تعديل</button>
         <button class="btn-red btn-small" data-del-line="${esc(l.id)}">حذف</button></td></tr>`).join("")
-    :'<tr><td colspan="10" class="empty">لا بنود لهذه الوصفة — اضف بندا من النموذج بالاسفل.</td></tr>';
+    :'<tr><td colspan="10" class="empty">لا توجد بنود لهذه الوصفة. أضف بندا من النموذج في الأسفل.</td></tr>';
 }
 function renderIngredients(){
   $("ingRows").innerHTML=state.ingredients.length?state.ingredients.map(i=>{
@@ -1418,7 +1509,7 @@ function renderIngredients(){
     <td class="num">${fmt(i.cost)}</td><td class="num">${used}</td>
     <td><button class="btn-ghost btn-small" data-edit-ing="${esc(i.id)}">تعديل</button>
         <button class="btn-red btn-small" data-del-ing="${esc(i.id)}">حذف</button></td></tr>`;}).join("")
-    :'<tr><td colspan="7" class="empty">لا مكونات — اضف مكونا او حمل SAMPLE.</td></tr>';
+    :'<tr><td colspan="7" class="empty">لا توجد مكونات. أضف مكونا أو حمل بيانات SAMPLE التجريبية.</td></tr>';
 }
 function scenarioOpts(){
   return {generalPct:+$("scInflNum").value||0, pricePct:+$("scPriceNum").value||0,
@@ -1431,30 +1522,30 @@ function renderScenario(){
   const sc=L.scenarioCalc(state,o);
   const rev=sc.reduce((s,d)=>s+d.sPrice*d.sold,0),cst=sc.reduce((s,d)=>s+d.sCost*d.sold,0);
   const baseProfit=sc.reduce((s,d)=>s+d.profit,0);
-  const cards=[["هامش فترة السيناريو",money(rev-cst)],["تغير عن الحالي",money((rev-cst)-baseProfit)],
-    ["تكلفة طعام مرجحة سيناريو",pct(rev>0?cst/rev*100:NaN)],["اطباق فوق 38% بالسيناريو",sc.filter(d=>d.sFood>38).length+" من "+sc.length]];
+  const cards=[["هامش الفترة في السيناريو",money(rev-cst)],["تغير الهامش عن الوضع الحالي",money((rev-cst)-baseProfit)],
+    ["نسبة تكلفة الطعام المرجحة في السيناريو",pct(rev>0?cst/rev*100:NaN)],["أطباق تتجاوز نسبة تكلفة طعامها 38% في السيناريو",sc.filter(d=>d.sFood>38).length+" من "+sc.length]];
   $("scenarioKpis").innerHTML=cards.map(c=>`<div class="kpi"><div class="label">${esc(c[0])}</div><div class="value">${esc(c[1])}</div></div>`).join("");
   $("scenarioRows").innerHTML=sc.length?sc.map(d=>`<tr><td><b>${esc(d.name)}</b></td>
     <td class="num">${fmt(d.cost)}</td><td class="num">${fmt(d.sCost)}</td><td class="num">${fmt(d.price)}</td><td class="num">${fmt(d.sPrice)}</td>
     <td class="num ${d.sFood<=32?"food-good":d.sFood<=38?"food-mid":"food-high"}">${pct(d.sFood)}</td>
     <td class="num">${fmt(d.sMargin)}</td><td class="num" style="color:${d.delta>=0?"var(--teal)":"var(--red)"};font-weight:900">${d.delta>=0?"+":""}${fmt(d.delta)}</td>
     <td class="num">${fmt(d.suggested)}</td></tr>`).join("")
-    :'<tr><td colspan="9" class="empty">لا اطباق للسيناريو.</td></tr>';
+    :'<tr><td colspan="9" class="empty">لا توجد أطباق لعرض السيناريو.</td></tr>';
 }
 function renderCombos(){
   $("comboRows").innerHTML=state.combos.length?state.combos.map(c=>{
     const k=L.comboCalc(state,c);
     const items=k.items.map(i=>`${esc(i.name)} ×${fmt(i.qty,2).replace(/\.?0+$/,"")}
-      <button class="btn-red btn-small" data-del-combo-item="${esc(c.id)}|${esc(i.recipeId)}" aria-label="حذف ${esc(i.name)} من الكومبو">حذف</button>`).join("<br>");
+      <button class="btn-red btn-small" data-del-combo-item="${esc(c.id)}|${esc(i.recipeId)}" aria-label="حذف ${esc(i.name)} من الوجبة المجمعة">حذف</button>`).join("<br>");
     return `<tr><td><b>${esc(c.name)}</b><br><small>${esc(c.id)}</small></td>
-    <td class="wrap-cell">${items||"لا اطباق بعد"}</td>
+    <td class="wrap-cell">${items||"لا توجد أطباق بعد"}</td>
     <td class="num">${fmt(k.sumPrices)}</td><td class="num">${fmt(k.price)}</td>
     <td class="num">${fmt(k.saving)}</td><td class="num">${fmt(k.cost)}</td>
     <td class="num"><b>${fmt(k.margin)}</b></td><td class="num">${pct(k.marginPct)}</td>
     <td class="num">${fmt(k.sold,0)}</td><td class="num">${fmt(k.profit,0)}</td>
     <td><button class="btn-ghost btn-small" data-edit-combo="${esc(c.id)}">تعديل</button>
         <button class="btn-red btn-small" data-del-combo="${esc(c.id)}">حذف</button></td></tr>`;}).join("")
-    :'<tr><td colspan="11" class="empty">لا كومبو بعد — عرف كومبو ثم اضف اطباقه.</td></tr>';
+    :'<tr><td colspan="11" class="empty">لا توجد وجبات مجمعة بعد. أنشئ وجبة مجمعة ثم أضف أطباقها.</td></tr>';
 }
 function renderChannels(ds){
   const id=$("selChannelDish").value||(ds[0]&&ds[0].id);
@@ -1471,19 +1562,19 @@ function renderChannels(ds){
     <td class="num">${pct(k.marginPct)}</td>
     <td><button class="btn-ghost btn-small" data-edit-channel="${esc(ch.id)}">تعديل</button>
         <button class="btn-red btn-small" data-del-channel="${esc(ch.id)}">حذف</button></td></tr>`;}).join("")
-    :'<tr><td colspan="10" class="empty">لا قنوات بعد — اضف قناة صالة او تطبيق توصيل.</td></tr>';
+    :'<tr><td colspan="10" class="empty">لا توجد طرق بيع وتوصيل بعد. أضف الصالة أو تطبيق توصيل أو التوصيل الخاص.</td></tr>';
 }
 function renderSnapshots(){
   const rows=L.compareSnapshots(state);
   $("snapshotRows").innerHTML=rows.length?rows.map(x=>`<tr>
-    <td class="num">${esc(x.date)}</td><td><b>${esc(x.name)}</b><br><small>${esc(x.recipeId)}</small></td>
+    <td class="num">${fmtDate(x.date)}</td><td><b>${esc(x.name)}</b><br><small>${esc(x.recipeId)}</small></td>
     <td class="num">${fmt(x.price)}</td><td class="num">${fmt(x.cost)}</td><td class="num">${fmt(x.margin)}</td>
     <td class="num">${pct(x.foodPct)}</td><td class="num">${fmt(x.currentCost)}</td>
     <td class="num" style="color:${x.costDelta>0?"var(--red)":"var(--teal)"};font-weight:900">${x.costDelta>=0?"+":""}${fmt(x.costDelta)}</td>
     <td class="num">${fmt(x.currentMargin)}</td>
     <td class="num" style="color:${x.marginDelta>=0?"var(--teal)":"var(--red)"};font-weight:900">${x.marginDelta>=0?"+":""}${fmt(x.marginDelta)}</td>
     <td><button class="btn-red btn-small" data-del-snapshot="${esc(x.id)}">حذف</button></td></tr>`).join("")
-    :'<tr><td colspan="11" class="empty">لا لقطات بعد — احفظ لقطة اليوم لتقارن بها لاحقا.</td></tr>';
+    :'<tr><td colspan="11" class="empty">لا توجد سجلات هامش مؤرخة بعد. احفظ سجل هامش اليوم لتقارن به لاحقا.</td></tr>';
 }
 function renderPeriod(){
   const pc=L.periodCalc(state);
@@ -1494,38 +1585,38 @@ function renderPeriod(){
     $("periodRevenue").value=p.revenue||0;
   }
   $("periodRevenueNote").textContent=pc.revenueSource==="period"
-    ?"اساس النسب: ايراد الفترة المدخل "+money(pc.revenue)+". النظري مكونات فقط بلا تغليف."
+    ?"أساس النسب هو إيراد الفترة المدخل "+money(pc.revenue)+". التكلفة المتوقعة من الوصفات للمكونات فقط دون تغليف."
     :pc.revenueSource==="dishes"
-    ?"ايراد الفترة صفر، فاساس النسب صراحة هو ايراد الاطباق (سعر × مباع) = "+money(pc.dishRevenue)+". النظري مكونات فقط بلا تغليف."
-    :"لا ايراد بعد: ادخل ايراد الفترة او وحدات مباعة للاطباق.";
+    ?"إيراد الفترة المدخل صفر، لذلك أساس النسب هو إيراد الأطباق، وهو سعر البيع في عدد الوحدات المباعة، ويساوي "+money(pc.dishRevenue)+". التكلفة المتوقعة من الوصفات للمكونات فقط دون تغليف."
+    :"لا يوجد إيراد بعد: أدخل إيراد الفترة أو الوحدات المباعة للأطباق.";
   const cards=[
-    ["نظري من الوصفات",money(pc.theoretical),pct(pc.theoreticalPct)+" من الايراد • مكونات بلا تغليف"],
-    ["فعلي من المخزون",money(pc.actual),pct(pc.actualPct)+" من الايراد • اول + مشتريات − اخر"],
-    ["الفرق فعلي − نظري",money(pc.gap),(isFinite(pc.gapPctPoints)?fmt(pc.gapPctPoints,2)+" نقطة مئوية":"—")+" • "+pct(pc.gapPctRevenue)+" من الايراد"],
-    ["مفسر بسجل الهالك",money(pc.explained),(state.wasteLog||[]).length+" سجل"],
-    ["غير مفسر",money(pc.unexplained),"فرق − مفسر • فحص صفر: "+fmt(pc.check,4)],
-    ["ايراد الفترة المستخدم",money(pc.revenue),pc.revenueSource==="period"?"مدخل للفترة":"من الاطباق لان المدخل صفر"]];
+    ["التكلفة المتوقعة من الوصفات",money(pc.theoretical),pct(pc.theoreticalPct)+" من الإيراد، مكونات فقط دون تغليف"],
+    ["التكلفة الفعلية من المخزون",money(pc.actual),pct(pc.actualPct)+" من الإيراد، مخزون أول الفترة زائد المشتريات ناقص مخزون آخر الفترة"],
+    ["الفرق بين الفعلية والمتوقعة",money(pc.gap),(isFinite(pc.gapPctPoints)?fmt(pc.gapPctPoints,2)+" نقطة مئوية":"—")+"، و"+pct(pc.gapPctRevenue)+" من الإيراد"],
+    ["الجزء الموضح بسجل الهالك",money(pc.explained),(state.wasteLog||[]).length+" سجل هالك"],
+    ["الجزء غير الموضح",money(pc.unexplained),"الفرق ناقص الجزء الموضح، وفحص التوازن "+fmt(pc.check,4)],
+    ["إيراد الفترة المستخدم في النسب",money(pc.revenue),pc.revenueSource==="period"?"إيراد الفترة المدخل":"إيراد الأطباق لأن إيراد الفترة المدخل صفر"]];
   $("periodKpis").innerHTML=cards.map(c=>`<div class="kpi"><div class="label">${esc(c[0])}</div><div class="value">${esc(c[1])}</div><div class="hint">${esc(c[2])}</div></div>`).join("");
   $("periodVerdict").textContent=(pc.label?pc.label+" — ":"")+pc.verdict;
   const rows=[...(state.wasteLog||[])].sort((a,b)=>a.date.localeCompare(b.date));
   $("wasteRows").innerHTML=rows.length?rows.map(w=>`<tr>
-    <td class="num">${esc(w.date)}</td><td><b>${esc(w.reason)}</b></td>
+    <td class="num">${fmtDate(w.date)}</td><td><b>${esc(w.reason)}</b></td>
     <td class="num">${fmt(w.value)}</td><td>${esc(w.owner||"—")}</td>
     <td class="wrap-cell">${esc(w.note||"—")}</td>
     <td><button class="btn-red btn-small" data-del-waste="${esc(w.id)}">حذف</button></td></tr>`).join("")
-    :'<tr><td colspan="6" class="empty">لا سجلات هالك بعد — سجل الهالك المفسر يوما بيوم.</td></tr>';
+    :'<tr><td colspan="6" class="empty">لا توجد سجلات هالك بعد. سجل الهالك الموضح سببه يوما بيوم.</td></tr>';
 }
 function renderYield(){
   const rows=(state.yieldTests||[]).map(y=>L.yieldCalc(state,y))
     .sort((a,b)=>a.date.localeCompare(b.date));
   $("yieldRows").innerHTML=rows.length?rows.map(k=>`<tr>
-    <td class="num">${esc(k.date)}</td><td><b>${esc(k.ingredientName)}</b><br><small>${esc(k.ingredientId)}</small></td>
+    <td class="num">${fmtDate(k.date)}</td><td><b>${esc(k.ingredientName)}</b><br><small>${esc(k.ingredientId)}</small></td>
     <td class="num">${fmt(k.apQty,3)} ${esc(k.unit)}</td><td class="num">${fmt(k.epQty,3)} ${esc(k.unit)}</td>
     <td class="num"><b>${pct(k.yieldPct)}</b></td><td class="num">${pct(k.suggestedWaste)}</td>
     <td class="num">${fmt(k.epUnitCost)} ج.م/${esc(k.unit)}</td><td>${esc(k.tester||"—")}</td>
-    <td><button class="btn-ghost btn-small" data-apply-yield="${esc(k.id)}">تطبيق الهالك المقترح</button>
+    <td><button class="btn-ghost btn-small" data-apply-yield="${esc(k.id)}">تطبيق نسبة الهالك المقترحة</button>
         <button class="btn-red btn-small" data-del-yield="${esc(k.id)}">حذف</button></td></tr>`).join("")
-    :'<tr><td colspan="9" class="empty">لا اختبارات عائد بعد — اوزن مكونا قبل التحضير وبعده.</td></tr>';
+    :'<tr><td colspan="9" class="empty">لا توجد اختبارات نسبة استفادة بعد. زن مكونا قبل التحضير وبعده.</td></tr>';
 }
 function renderChecks(ds,revenue,ingCost,packCost,profit){
   const allRecipes=state.recipes.map(r=>L.recipeCalc(state,r));
@@ -1545,23 +1636,23 @@ function renderChecks(ds,revenue,ingCost,packCost,profit){
   const snapDiff=Math.max(0,...L.compareSnapshots(state).map(x=>x.check));
   const packDiff=Math.abs((revenue-ingCost-packCost)-(profit-packCost));
   const checks=[
-    ["مجموع بنود BOM = تكلفة الدفعة",bomDiff<0.005,`اكبر فرق: ${fmt(bomDiff,4)} ج.م`],
-    ["تكلفة الحصة × الحصص = الدفعة",portionDiff<0.005,`اكبر فرق: ${fmt(portionDiff,4)} ج.م`],
-    ["حساب السيناريو متسق",scDiff<0.005,`اكبر فرق اعادة حساب: ${fmt(scDiff,4)} ج.م`],
-    ["الايراد − المكونات = الهامش",Math.abs((revenue-ingCost)-profit)<0.005,`الفرق: ${fmt(Math.abs((revenue-ingCost)-profit),4)} ج.م`],
-    ["هامش بعد التغليف متسق",packDiff<0.005,`تغليف الفترة: ${money(packCost)} • الفرق: ${fmt(packDiff,4)}`],
-    ["كل طبق مصنف مرة واحدة",ds.length===state.recipes.filter(r=>r.kind!=="sub").length,`${ds.length} مصنف`],
-    ["لا بنود يتيمة ولا دورات فرعية",orphan===0&&!L.hasCycle(state)&&noLines===0,`بنود يتيمة: ${orphan} • دورة: ${L.hasCycle(state)?"موجودة":"لا"} • اطباق بلا بنود: ${noLines}`],
-    ["حساب الكومبو متسق",comboDiff<0.005,`اكبر فرق: ${fmt(comboDiff,4)} ج.م • ${state.combos.length} كومبو`],
-    ["حساب هامش القنوات متسق",channelDiff<0.005,`اكبر فرق: ${fmt(channelDiff,4)} ج.م • ${state.channels.length} قناة`],
-    ["لقطات الهامش متسقة",snapDiff<0.01,`اكبر فرق سعر − تكلفة − هامش: ${fmt(snapDiff,4)} ج.م • ${state.snapshots.length} لقطة`],
+    ["مجموع بنود الوصفة يساوي تكلفة الدفعة",bomDiff<0.005,`أكبر فرق: ${fmt(bomDiff,4)} ج.م`],
+    ["تكلفة الحصة في عدد الحصص تساوي تكلفة الدفعة",portionDiff<0.005,`أكبر فرق: ${fmt(portionDiff,4)} ج.م`],
+    ["حساب السيناريو متسق",scDiff<0.005,`أكبر فرق عند إعادة الحساب: ${fmt(scDiff,4)} ج.م`],
+    ["الإيراد ناقص تكلفة المكونات يساوي الهامش",Math.abs((revenue-ingCost)-profit)<0.005,`الفرق: ${fmt(Math.abs((revenue-ingCost)-profit),4)} ج.م`],
+    ["الهامش بعد التغليف متسق",packDiff<0.005,`تكلفة تغليف الفترة: ${money(packCost)}، والفرق: ${fmt(packDiff,4)}`],
+    ["كل طبق مصنف مرة واحدة",ds.length===state.recipes.filter(r=>r.kind!=="sub").length,`${ds.length} طبق مصنف`],
+    ["لا توجد بنود غير مرتبطة بسجل موجود ولا دورات في الوصفات الفرعية",orphan===0&&!L.hasCycle(state)&&noLines===0,`بنود غير مرتبطة بسجل موجود: ${orphan}، ودورة في الوصفات الفرعية: ${L.hasCycle(state)?"موجودة":"غير موجودة"}، وأطباق بلا بنود: ${noLines}`],
+    ["حساب الوجبات المجمعة متسق",comboDiff<0.005,`أكبر فرق: ${fmt(comboDiff,4)} ج.م، وعدد الوجبات المجمعة ${state.combos.length}`],
+    ["حساب هامش طرق البيع والتوصيل متسق",channelDiff<0.005,`أكبر فرق: ${fmt(channelDiff,4)} ج.م، وعدد طرق البيع والتوصيل ${state.channels.length}`],
+    ["سجلات الهامش المؤرخة متسقة",snapDiff<0.01,`أكبر فرق بين سعر البيع ناقص التكلفة ناقص الهامش: ${fmt(snapDiff,4)} ج.م، وعدد السجلات ${state.snapshots.length}`],
     ["حدود تصنيف كل فئة متسقة",ds.every(d=>Math.abs(d.popHurdle-70/d.categorySize)<1e-9&&d.clsAction),
-      `${ds.length} طبق • فئات صغيرة حكمها ضعيف: ${new Set(ds.filter(d=>d.smallCategory).map(d=>d.categoryKey)).size}`],
-    ["النظري والفعلي: فرق − مفسر − غير مفسر = صفر",Math.abs(L.periodCalc(state).check)<0.005,
-      `الفرق: ${money(L.periodCalc(state).gap)} • مفسر: ${money(L.periodCalc(state).explained)} • غير مفسر: ${money(L.periodCalc(state).unexplained)}`],
-    ["اختبارات العائد صالحة",(state.yieldTests||[]).every(y=>{const k=L.yieldCalc(state,y);
+      `${ds.length} طبق، وفئات صغيرة نتيجتها غير مؤكدة لقلة عدد الأطباق: ${new Set(ds.filter(d=>d.smallCategory).map(d=>d.categoryKey)).size}`],
+    ["التكلفة المتوقعة والفعلية: الفرق ناقص الجزء الموضح ناقص الجزء غير الموضح يساوي صفرا",Math.abs(L.periodCalc(state).check)<0.005,
+      `الفرق: ${money(L.periodCalc(state).gap)}، والجزء الموضح بسجل الهالك: ${money(L.periodCalc(state).explained)}، والجزء غير الموضح: ${money(L.periodCalc(state).unexplained)}`],
+    ["اختبارات نسبة الاستفادة صحيحة",(state.yieldTests||[]).every(y=>{const k=L.yieldCalc(state,y);
         return !k.orphan&&k.epQty<=k.apQty&&k.apQty>0;}),
-      `${(state.yieldTests||[]).length} اختبار عائد`]
+      `${(state.yieldTests||[]).length} اختبار نسبة الاستفادة`]
   ];
   $("checksBox").innerHTML=checks.map(c=>`<div class="check ${c[1]?"":"bad"}"><span class="ok">${c[1]?"✓":"!"}</span>
     <span><b>${esc(c[0])}</b><br><small>${esc(c[2])}</small></span></div>`).join("");
@@ -1608,49 +1699,49 @@ $("comboForm").addEventListener("submit",e=>{e.preventDefault();
     price:+$("comboPrice").value||0,sold:+$("comboSold").value||0,
     items:existing?clone(existing.items):[]};
   if(commit(c=>{const ix=c.combos.findIndex(x=>x.id===editId);
-    if(ix>=0)c.combos[ix]=item;else c.combos.push(item);},"تم حفظ الكومبو "+item.name)) resetComboForm();});
-function resetComboForm(){$("comboForm").reset();$("comboId").value="";$("comboSold").value=0;$("comboFormTitle").textContent="كومبو جديد";}
+    if(ix>=0)c.combos[ix]=item;else c.combos.push(item);},"تم حفظ الوجبة المجمعة "+item.name)) resetComboForm();});
+function resetComboForm(){$("comboForm").reset();$("comboId").value="";$("comboSold").value=0;$("comboFormTitle").textContent="وجبة مجمعة جديدة";}
 $("comboCancel").onclick=resetComboForm;
 $("comboItemForm").addEventListener("submit",e=>{e.preventDefault();
   const comboId=$("ciCombo").value,dishId=$("ciDish").value,qty=+$("ciQty").value||0;
   commit(c=>{const combo=c.combos.find(x=>x.id===comboId);if(!combo)return;
     const it=combo.items.find(i=>i.recipeId===dishId);
-    if(it)it.qty=qty;else combo.items.push({recipeId:dishId,qty});},"تم تحديث اطباق الكومبو");});
+    if(it)it.qty=qty;else combo.items.push({recipeId:dishId,qty});},"تم تحديث أطباق الوجبة المجمعة");});
 $("channelForm").addEventListener("submit",e=>{e.preventDefault();
   const editId=$("channelId").value;
   const item={id:editId||nextId("CH",state.channels),name:$("channelName").value.trim(),
     commissionPct:+$("channelCommission").value||0,deliveryFee:+$("channelFee").value||0};
   if(commit(c=>{const ix=c.channels.findIndex(x=>x.id===editId);
-    if(ix>=0)c.channels[ix]=item;else c.channels.push(item);},"تم حفظ القناة "+item.name)) resetChannelForm();});
+    if(ix>=0)c.channels[ix]=item;else c.channels.push(item);},"تم حفظ طريقة البيع والتوصيل "+item.name)) resetChannelForm();});
 function resetChannelForm(){$("channelForm").reset();$("channelId").value="";
-  $("channelCommission").value=0;$("channelFee").value=0;$("channelFormTitle").textContent="قناة بيع / توصيل جديدة";}
+  $("channelCommission").value=0;$("channelFee").value=0;$("channelFormTitle").textContent="طريقة بيع وتوصيل جديدة";}
 $("channelCancel").onclick=resetChannelForm;
 $("periodForm").addEventListener("submit",e=>{e.preventDefault();
   commit(c=>{c.period={label:$("periodLabel").value.trim(),
     opening:+$("periodOpening").value||0,purchases:+$("periodPurchases").value||0,
     closing:+$("periodClosing").value||0,revenue:+$("periodRevenue").value||0};},
-    "حفظت بيانات الفترة");});
+    "تم حفظ بيانات الفترة");});
 $("wasteForm").addEventListener("submit",e=>{e.preventDefault();
   const item={id:nextId("W",state.wasteLog||[]),date:$("wasteDate").value,
     reason:$("wasteReason").value,value:+$("wasteValue").value||0,
     owner:$("wasteOwner").value.trim(),note:$("wasteNote").value.trim()};
-  if(commit(c=>{c.wasteLog=c.wasteLog||[];c.wasteLog.push(item);},"اضيف سجل الهالك المفسر")){
+  if(commit(c=>{c.wasteLog=c.wasteLog||[];c.wasteLog.push(item);},"تمت إضافة سجل الهالك الموضح سببه")){
     $("wasteForm").reset();$("wasteDate").value=new Date().toISOString().slice(0,10);}});
 $("yieldForm").addEventListener("submit",e=>{e.preventDefault();
   const item={id:nextId("Y",state.yieldTests||[]),date:$("yieldDate").value,
     ingredientId:$("yieldIngredient").value,apQty:+$("yieldAp").value||0,
     epQty:+$("yieldEp").value||0,tester:$("yieldTester").value.trim()};
-  if(commit(c=>{c.yieldTests=c.yieldTests||[];c.yieldTests.push(item);},"حفظ اختبار العائد")){
+  if(commit(c=>{c.yieldTests=c.yieldTests||[];c.yieldTests.push(item);},"تم حفظ اختبار نسبة الاستفادة")){
     $("yieldForm").reset();$("yieldDate").value=new Date().toISOString().slice(0,10);syncSelects();}});
 $("btnSnapshot").addEventListener("click",()=>{
   const date=$("snapDate").value||new Date().toISOString().slice(0,10);
-  if(!L.validDate(date))return toast("اختر تاريخ لقطة صالحا");
-  if(!state.recipes.some(r=>r.kind!=="sub"))return toast("لا اطباق لحفظ لقطة لها");
+  if(!L.validDate(date))return toast("اختر تاريخا صحيحا لسجل الهامش");
+  if(!state.recipes.some(r=>r.kind!=="sub"))return toast("لا توجد أطباق لحفظ سجل هامش لها");
   const cand=clone(state);
   cand.snapshots=cand.snapshots.filter(x=>x.date!==date).concat(L.makeSnapshots(cand,date));
   const errs=L.validateState(cand);
-  if(errs.length)return toast("رفض اللقطة: "+errs[0]);
-  state=cand;save();render();toast("حفظت لقطة هامش بتاريخ "+date);
+  if(errs.length)return toast("لم يتم حفظ سجل الهامش: "+errs[0]);
+  state=cand;save();render();toast("تم حفظ سجل هامش لكل الأطباق بتاريخ "+fmtDate(date));
 });
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -1659,17 +1750,17 @@ document.addEventListener("click",e=>{
     $("ingName").value=i.name;$("ingCategory").value=i.category||"";$("ingUnit").value=i.unit;$("ingCost").value=i.cost;
     $("ingFormTitle").textContent="تعديل مكون: "+i.name;$("ingForm").scrollIntoView({behavior:"smooth",block:"center"});}
   if(d.delIng){const i=L.ingById(state,d.delIng);
-    if(i&&confirm("حذف المكون «"+i.name+"» وبنوده من كل الوصفات؟"))
+    if(i&&confirm("هل تريد حذف المكون «"+i.name+"» وبنوده من كل الوصفات واختبارات نسبة الاستفادة الخاصة به؟"))
       commit(c=>{c.ingredients=c.ingredients.filter(x=>x.id!==i.id);
         c.lines=c.lines.filter(l=>!(l.refType==="ingredient"&&l.refId===i.id));
-        c.yieldTests=(c.yieldTests||[]).filter(y=>y.ingredientId!==i.id);},"تم حذف المكون وبنوده واختبارات عائده");}
+        c.yieldTests=(c.yieldTests||[]).filter(y=>y.ingredientId!==i.id);},"تم حذف المكون وبنوده واختبارات نسبة الاستفادة الخاصة به");}
   if(d.editRec){const r=L.recById(state,d.editRec);if(!r)return;$("recId").value=r.id;$("recCode").value=r.id;$("recCode").disabled=true;
     $("recName").value=r.name;$("recCategory").value=r.category||"";$("recKind").value=r.kind;
     $("recPrice").value=r.price;$("recSold").value=r.sold;$("recPortions").value=r.portions;$("recPackaging").value=r.packaging;
     $("recFormTitle").textContent="تعديل وصفة: "+r.name;$("recForm").scrollIntoView({behavior:"smooth",block:"center"});}
   if(d.viewRec){$("selRecipe").value=d.viewRec;render();$("builder").scrollIntoView({behavior:"smooth"});}
   if(d.delRec){const r=L.recById(state,d.delRec);
-    if(r&&confirm("حذف الوصفة «"+r.name+"» وبنودها واي اشارة لها في كومبو او لقطات او بنود فرعية؟"))
+    if(r&&confirm("هل تريد حذف الوصفة «"+r.name+"» وبنودها وأي إشارة إليها في وجبة مجمعة أو سجل هامش أو بند وصفة فرعية؟"))
       commit(c=>{c.recipes=c.recipes.filter(x=>x.id!==r.id);
         c.lines=c.lines.filter(l=>l.recipeId!==r.id&&!(l.refType==="subrecipe"&&l.refId===r.id));
         c.combos.forEach(cb=>cb.items=cb.items.filter(i=>i.recipeId!==r.id));
@@ -1678,37 +1769,37 @@ document.addEventListener("click",e=>{
     $("lineId").value=l.id;$("lineRecipe").value=l.recipeId;$("lineRefType").value=l.refType;
     syncLineRefOptions();$("lineIngredient").value=l.refId;$("lineQty").value=l.qty;$("lineWaste").value=l.waste;
     $("lineFormTitle").textContent="تعديل بند وصفة";$("lineForm").scrollIntoView({behavior:"smooth",block:"center"});}
-  if(d.delLine){if(confirm("حذف بند الوصفة هذا؟"))
+  if(d.delLine){if(confirm("هل تريد حذف بند الوصفة هذا؟"))
     commit(c=>{c.lines=c.lines.filter(x=>x.id!==d.delLine);},"تم حذف البند");}
   if(d.editCombo){const c=state.combos.find(x=>x.id===d.editCombo);if(!c)return;
     $("comboId").value=c.id;$("comboName").value=c.name;$("comboPrice").value=c.price;$("comboSold").value=c.sold;
-    $("comboFormTitle").textContent="تعديل كومبو: "+c.name;$("comboForm").scrollIntoView({behavior:"smooth",block:"center"});}
+    $("comboFormTitle").textContent="تعديل وجبة مجمعة: "+c.name;$("comboForm").scrollIntoView({behavior:"smooth",block:"center"});}
   if(d.delCombo){const c=state.combos.find(x=>x.id===d.delCombo);
-    if(c&&confirm("حذف الكومبو «"+c.name+"»؟"))
-      commit(x=>{x.combos=x.combos.filter(y=>y.id!==c.id);},"تم حذف الكومبو");}
+    if(c&&confirm("هل تريد حذف الوجبة المجمعة «"+c.name+"»؟"))
+      commit(x=>{x.combos=x.combos.filter(y=>y.id!==c.id);},"تم حذف الوجبة المجمعة");}
   if(d.delComboItem){const [cid,rid]=d.delComboItem.split("|");
     commit(x=>{const c=x.combos.find(y=>y.id===cid);
-      if(c)c.items=c.items.filter(i=>i.recipeId!==rid);},"حذف الطبق من الكومبو");}
+      if(c)c.items=c.items.filter(i=>i.recipeId!==rid);},"تم حذف الطبق من الوجبة المجمعة");}
   if(d.editChannel){const c=state.channels.find(x=>x.id===d.editChannel);if(!c)return;
     $("channelId").value=c.id;$("channelName").value=c.name;
     $("channelCommission").value=c.commissionPct;$("channelFee").value=c.deliveryFee;
-    $("channelFormTitle").textContent="تعديل قناة: "+c.name;$("channelForm").scrollIntoView({behavior:"smooth",block:"center"});}
+    $("channelFormTitle").textContent="تعديل طريقة بيع وتوصيل: "+c.name;$("channelForm").scrollIntoView({behavior:"smooth",block:"center"});}
   if(d.delChannel){const c=state.channels.find(x=>x.id===d.delChannel);
-    if(c&&confirm("حذف القناة «"+c.name+"»؟"))
-      commit(x=>{x.channels=x.channels.filter(y=>y.id!==c.id);},"تم حذف القناة");}
-  if(d.delSnapshot){if(confirm("حذف لقطة الهامش هذه؟"))
-    commit(x=>{x.snapshots=x.snapshots.filter(y=>y.id!==d.delSnapshot);},"تم حذف اللقطة");}
-  if(d.delWaste){if(confirm("حذف سجل الهالك هذا؟ سيتغير المفسر وغير المفسر."))
+    if(c&&confirm("هل تريد حذف طريقة البيع والتوصيل «"+c.name+"»؟"))
+      commit(x=>{x.channels=x.channels.filter(y=>y.id!==c.id);},"تم حذف طريقة البيع والتوصيل");}
+  if(d.delSnapshot){if(confirm("هل تريد حذف سجل الهامش هذا؟"))
+    commit(x=>{x.snapshots=x.snapshots.filter(y=>y.id!==d.delSnapshot);},"تم حذف سجل الهامش");}
+  if(d.delWaste){if(confirm("هل تريد حذف سجل الهالك هذا؟ سيتغير الجزء الموضح بسجل الهالك والجزء غير الموضح."))
     commit(x=>{x.wasteLog=(x.wasteLog||[]).filter(y=>y.id!==d.delWaste);},"تم حذف سجل الهالك");}
-  if(d.delYield){if(confirm("حذف اختبار العائد هذا؟"))
-    commit(x=>{x.yieldTests=(x.yieldTests||[]).filter(y=>y.id!==d.delYield);},"تم حذف اختبار العائد");}
+  if(d.delYield){if(confirm("هل تريد حذف اختبار نسبة الاستفادة هذا؟"))
+    commit(x=>{x.yieldTests=(x.yieldTests||[]).filter(y=>y.id!==d.delYield);},"تم حذف اختبار نسبة الاستفادة");}
   if(d.applyYield){const y=(state.yieldTests||[]).find(t=>t.id===d.applyYield);
     if(y){const k=L.yieldCalc(state,y);
       const applied=Math.min(95,Math.round(k.suggestedWaste*10)/10);
       const n=state.lines.filter(l=>l.refType==="ingredient"&&l.refId===y.ingredientId).length;
-      if(confirm("تطبيق هالك "+pct(applied)+" على "+n+" بند يستخدم "+k.ingredientName+"؟ ستتحدث التكاليف فورا."))
+      if(confirm("هل تريد تطبيق نسبة هالك "+pct(applied)+" على "+n+" بند وصفة يستخدم "+k.ingredientName+"؟ ستتحدث التكاليف فورا."))
         commit(c=>{c.lines.forEach(l=>{if(l.refType==="ingredient"&&l.refId===y.ingredientId)l.waste=applied;});},
-          "طبق الهالك المقترح على بنود "+k.ingredientName);}}
+          "تم تطبيق نسبة الهالك المقترحة على بنود الوصفات التي تستخدم "+k.ingredientName);}}
 });
 ["fSearch","fCategory","fClass","fMaxFood","fSort"].forEach(id=>$(id).addEventListener("input",render));
 $("selRecipe").addEventListener("change",render);
@@ -1720,19 +1811,23 @@ $("scShockIng").addEventListener("change",render);
 $("scShockNum").addEventListener("input",render);
 /* ---------- import: CSV / SpreadsheetML xls / xlsx ---------- */
 function rowsFromSpreadsheetML(text){
-  const doc=new DOMParser().parseFromString(text,"text/xml"),rows=[];
-  doc.querySelectorAll("Row").forEach(r=>{const cells=[];
-    r.querySelectorAll("Cell").forEach(c=>{
-      const ix=c.getAttribute("ss:Index")||c.getAttribute("Index");
-      if(ix)while(cells.length<Number(ix)-1)cells.push("");
-      const dd=c.querySelector("Data");cells.push(dd?dd.textContent:"");});
-    if(cells.join("").trim())rows.push(cells);});
-  return rows;
+  const doc=new DOMParser().parseFromString(text,"text/xml");
+  const sheets=doc.querySelectorAll("Worksheet");
+  const parseSheet=ws=>{const rows=[];
+    ws.querySelectorAll("Row").forEach(r=>{const cells=[];
+      r.querySelectorAll("Cell").forEach(c=>{
+        const ix=c.getAttribute("ss:Index")||c.getAttribute("Index");
+        if(ix)while(cells.length<Number(ix)-1)cells.push("");
+        const dd=c.querySelector("Data");cells.push(dd?dd.textContent:"");});
+      if(cells.join("").trim())rows.push(cells);});
+    return rows;};
+  if(sheets.length) return Array.prototype.map.call(sheets,parseSheet);
+  return [parseSheet(doc)];
 }
 function unzipEntries(buf){
   const dv=new DataView(buf),bytes=new Uint8Array(buf),entries={};let eocd=-1;
   for(let i=buf.byteLength-22;i>=0;i--)if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
-  if(eocd<0)throw new Error("ملف xlsx غير صالح");
+  if(eocd<0)throw new Error("ملف xlsx غير صحيح");
   const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
   for(let n=0;n<count;n++){
     if(dv.getUint32(off,true)!==0x02014b50)break;
@@ -1749,7 +1844,7 @@ function unzipEntries(buf){
 function inflateEntry(entry){
   if(entry.method===0)return Promise.resolve(entry.data.buffer);
   if(entry.method!==8||typeof DecompressionStream==="undefined")
-    return Promise.reject(new Error("المتصفح لا يدعم فك xlsx، استخدم CSV او xls"));
+    return Promise.reject(new Error("هذا المتصفح لا يستطيع فتح ملف xlsx. استخدم ملف CSV أو ملف xls"));
   return new Response(new Blob([entry.data]).stream()
     .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
 }
@@ -1761,7 +1856,7 @@ function sheetRowsFromXlsx(buf){
       return Array.prototype.map.call(doc.querySelectorAll("si"),si=>si.textContent);})
     :Promise.resolve([]);
   const names=Object.keys(entries).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort();
-  if(!names.length)throw new Error("لا شيت داخل ملف xlsx");
+  if(!names.length)throw new Error("لا توجد أوراق عمل داخل ملف xlsx");
   return Promise.all(names.map(n=>Promise.all([sharedP,inflateEntry(entries[n])]))).then(all=>
     all.map(([shared,b])=>{
       const doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml"),rows=[];
@@ -1781,17 +1876,15 @@ let pendingImport=null,pendingImportName="";
 function showImportPreview(rowSets,name){
   pendingImportName=name;
   let preview=null,lastErr=null;
-  for(const rows of rowSets){
-    try{preview=L.importPreview(rows);break;}catch(err){lastErr=err;}
-  }
-  if(!preview){toast("تعذر الاستيراد: "+(lastErr?lastErr.message:"صيغة غير معروفة"));return;}
+  try{preview=L.importPreview(L.pickImportRows(rowSets));}catch(err){lastErr=err;}
+  if(!preview){toast("تعذر الاستيراد: "+(lastErr?lastErr.message:"صيغة الملف غير معروفة"));return;}
   pendingImport=preview;
   const a=preview.accepted;
-  let html=`<h3>معاينة الاستيراد — ${esc(name)}</h3>
-    <p>صفوف صالحة: <b>${a.total}</b> (مكونات ${a.ingredients}، وصفات ${a.recipes}، بنود ${a.lines}، كومبو ${a.combos} باطباق ${a.comboItems}، قنوات ${a.channels}، لقطات ${a.snapshots}، فترة ${a.period}، سجل هالك ${a.wasteLog}، اختبارات عائد ${a.yieldTests}) • اخطاء: <b>${preview.rejected.length}</b>. لا يطبق شيء قبل التاكيد، والتطبيق يستبدل البيانات الحالية.</p>`;
+  let html=`<h3>معاينة الاستيراد: ${esc(name)}</h3>
+    <p>عدد السجلات الصحيحة: <b>${a.total}</b>، وهي ${a.ingredients} مكون، و${a.recipes} وصفة، و${a.lines} بند وصفة، و${a.combos} وجبة مجمعة فيها ${a.comboItems} طبق، و${a.channels} طريقة بيع وتوصيل، و${a.snapshots} سجل هامش، و${a.period} سجل فترة، و${a.wasteLog} سجل هالك، و${a.yieldTests} اختبار نسبة الاستفادة. عدد الصفوف الخاطئة: <b>${preview.rejected.length}</b>. لن تتم إضافة أي بيانات قبل أن تؤكد الاستيراد، وعند التأكيد سيستبدل الاستيراد بياناتك الحالية.</p>`;
   if(preview.rejected.length)
-    html+='<p class="error-list">اخطاء مرقمة بالصف (تتخطى هذه الصفوف):</p><ul class="error-list">'
-      +preview.rejected.map(x=>`<li>صف ${x.row}: ${esc(x.errors.join("، "))}</li>`).join("")+"</ul>";
+    html+='<p class="error-list">أخطاء مرقمة برقم الصف، وسيتم تخطي هذه الصفوف:</p><ul class="error-list">'
+      +preview.rejected.map(x=>`<li>الصف ${x.row}: ${esc(x.errors.join("، "))}</li>`).join("")+"</ul>";
   $("importPreview").innerHTML=html;
   $("importActions").hidden=false;
   $("btnApplyImport").disabled=!a.total;
@@ -1801,11 +1894,11 @@ $("btnApplyImport").addEventListener("click",()=>{
   if(!pendingImport||!pendingImport.accepted.total)return;
   state=pendingImport.state; save();
   pendingImport=null;$("importPreview").innerHTML="";$("importActions").hidden=true;
-  render();toast("طبق الاستيراد من "+pendingImportName);
+  render();toast("تم تطبيق الاستيراد من الملف "+pendingImportName);
 });
 $("btnCancelImport").addEventListener("click",()=>{
   pendingImport=null;$("importPreview").innerHTML="";$("importActions").hidden=true;
-  toast("الغي الاستيراد ولم يطبق شيء");
+  toast("تم إلغاء الاستيراد ولم تتم إضافة أي بيانات");
 });
 $("btnImport").onclick=()=>$("fileImport").click();
 $("fileImport").addEventListener("change",ev=>{
@@ -1813,8 +1906,8 @@ $("fileImport").addEventListener("change",ev=>{
   const done=rowSets=>{showImportPreview(rowSets,f.name);ev.target.value="";};
   const fail=err=>{toast("تعذر قراءة الملف: "+err.message);ev.target.value="";};
   if(/\.xlsx$/i.test(f.name))f.arrayBuffer().then(sheetRowsFromXlsx).then(done).catch(fail);
-  else f.text().then(t=>done([/<\?xml|<Workbook/i.test(t.slice(0,500))
-    ?rowsFromSpreadsheetML(t):L.parseCSV(t)])).catch(fail);
+  else f.text().then(t=>done(/<\?xml|<Workbook/i.test(t.slice(0,500))
+    ?rowsFromSpreadsheetML(t):[L.parseCSV(t)])).catch(fail);
 });
 /* ---------- export / backup / print / sample / wipe ---------- */
 function downloadBlob(blob,name){
@@ -1826,18 +1919,18 @@ function exportExcel(){
   downloadBlob(new Blob(["\ufeff"+L.buildExcelXml(L.exportSheets(state))],
     {type:"application/vnd.ms-excel;charset=utf-8"}),
     "restaurant-recipe-menu-costing-report.xls");
-  toast("صدر تقرير Excel منسق محليا بلا مكتبات خارجية");
+  toast("تم تصدير تقرير Excel منسق. أول ورقة عمل فيه اسمها بيانات للاستيراد ويمكن إعادة استيرادها، وتواريخه بصيغة يوم/شهر/سنة");
 }
 $("btnExcel").onclick=exportExcel;$("btnExcelTop").onclick=exportExcel;
 $("btnExport").onclick=()=>{
   downloadBlob(new Blob([L.toCSV(state)],{type:"text/csv;charset=utf-8"}),
     "recipe-menu-costing-data.csv");
-  toast("تم تصدير CSV الموحد");
+  toast("تم تصدير ملف CSV واحد فيه كل السجلات، وتواريخه بصيغة يوم/شهر/سنة");
 };
 $("btnBackup").onclick=()=>{
   downloadBlob(new Blob([JSON.stringify(L.makeBackup(state),null,2)],
     {type:"application/json"}),"recipe-menu-costing-backup.json");
-  toast("نزلت نسخة JSON احتياطية");
+  toast("تم تنزيل نسخة احتياطية JSON");
 };
 $("btnRestore").onclick=()=>$("fileRestore").click();
 $("fileRestore").addEventListener("change",ev=>{
@@ -1845,8 +1938,8 @@ $("fileRestore").addEventListener("change",ev=>{
   f.text().then(t=>{
     const s=L.restoreBackup(JSON.parse(t));
     const hasData=state.ingredients.length||state.recipes.length;
-    if(hasData&&state.mode!=="sample"&&!confirm("الاستعادة ستستبدل بياناتك الحالية. متابعة؟"))return;
-    state=s;save();render();toast("استعيدت النسخة بنجاح");
+    if(hasData&&state.mode!=="sample"&&!confirm("ستستبدل استعادة النسخة الاحتياطية بياناتك الحالية. هل تريد المتابعة؟"))return;
+    state=s;save();render();toast("تمت استعادة النسخة الاحتياطية بنجاح");
   }).catch(err=>toast("تعذرت الاستعادة: "+err.message))
   .finally(()=>ev.target.value="");
 });
@@ -1854,17 +1947,17 @@ $("btnPrint").onclick=()=>window.print();$("btnPrintTop").onclick=()=>window.pri
 function loadSample(){
   const hasData=state.ingredients.length||state.recipes.length;
   if(hasData&&state.mode!=="sample"&&
-     !confirm("تحميل SAMPLE سيستبدل بياناتك الحالية. خذ نسخة JSON اولا ان احتجتها. متابعة؟"))return;
+     !confirm("سيستبدل تحميل بيانات SAMPLE التجريبية بياناتك الحالية. نزل نسخة احتياطية JSON أولا إذا كنت تحتاج إليها. هل تريد المتابعة؟"))return;
   state=L.migrateState(clone(SEED));save();render();
-  toast("حملت SAMPLE الاختيارية الموسومة");
+  toast("تم تحميل بيانات SAMPLE التجريبية. هذه أسماء وأرقام خيالية للتجربة فقط");
 }
 $("btnReset").onclick=loadSample;$("btnLoadSampleTop").onclick=loadSample;
 $("btnClear").onclick=()=>{
-  if(!confirm("مسح كل المكونات والوصفات والبنود والكومبو والقنوات واللقطات وبيانات الفترة وسجل الهالك واختبارات العائد والبدء فارغا؟ خذ نسخة JSON اولا ان احتجتها."))return;
-  const typed=prompt("للتاكيد الثاني اكتب كلمة مسح بالضبط:");
-  if(typed!=="مسح"){toast("الغي المسح لان كلمة التاكيد غير صحيحة");return;}
+  if(!confirm("هل تريد مسح كل المكونات والوصفات وبنودها والوجبات المجمعة وطرق البيع والتوصيل وسجلات الهامش وبيانات الفترة وسجل الهالك واختبارات نسبة الاستفادة، والبدء بصفحة فارغة؟ نزل نسخة احتياطية JSON أولا إذا كنت تحتاج إلى بياناتك."))return;
+  const typed=prompt("للتأكيد مرة ثانية، اكتب كلمة «مسح» بالضبط:");
+  if(typed!=="مسح"){toast("تم إلغاء المسح لأن كلمة التأكيد غير صحيحة");return;}
   state=L.emptyState();save();render();
-  toast("مسحت كل البيانات. البداية فارغة");
+  toast("تم مسح كل البيانات. يمكنك البدء من جديد ببياناتك الفعلية");
 };
 function syncThemeButton(){
   const dark=document.documentElement.dataset.theme==="dark";
