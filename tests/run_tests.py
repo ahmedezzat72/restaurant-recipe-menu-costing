@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for restaurant-recipe-menu-costing suite v3. Run: python3 tests/run_tests.py"""
+"""Tests for restaurant-recipe-menu-costing suite v4. Run: python3 tests/run_tests.py"""
 import csv
 import json
 import re
@@ -39,8 +39,10 @@ check("description+topics in README", "الوصف (Description)" in readme and "
 check("author Cairo & Remote", "Ahmed Ezzat Ahmed" in readme and "Cairo & Remote" in readme)
 check("SAMPLE everywhere", all("SAMPLE" in t for t in (html, readme, preview)))
 check("honest AI-assisted note", "AI-assisted" in readme and "بمساعدة الذكاء الاصطناعي" in html)
-check("version 3 + DMY date in header and README", "الإصدار 3" in html and "28/12/2026" in html
-      and "الإصدار 3" in readme and "28/12/2026" in readme)
+check("version 4 + DMY date in header and README", "الإصدار 4" in html and "30/12/2026" in html
+      and "الإصدار 4" in readme and "30/12/2026" in readme)
+check("research note saved with sources",
+      (BASE.parent.parent / "research-recipe-v4-inside-2026-12-30.md").exists())
 check("dark mode persisted separate key", "btnTheme" in html
       and "recipe-menu-costing-theme" in html and 'data-theme="dark"' in html)
 check("reduced motion", "prefers-reduced-motion" in html)
@@ -103,6 +105,21 @@ for token, label in [
     ("4 إلى 12 أسبوعا", "4-12 week guidance"), ("هالك تالف", "waste reason spoilage"),
     ("وجبات موظفين وضيافة", "waste reason staff meals"),
     ("الجزء غير الموضح", "unexplained gap"), ("قبل الضريبة", "price before tax"),
+    ("priceForm", "price history CRUD"), ("auditForm", "portion audit CRUD"),
+    ("settingsForm", "settings form"), ("prepDishRows", "prep sheet"),
+    ("usageRows", "usage explosion"), ("solverRows", "price solver"),
+    ("سجل أسعار المكونات", "price history section"),
+    ("استهلاك المكونات المتوقع", "usage section"),
+    ("سعر البيع اللازم لهدف تكلفة طعام", "solver section"),
+    ("تدقيق الحصص مقابل بطاقة الوصفة", "portion audit section"),
+    ("ورقة التحضير من حصص متوقعة", "prep section"),
+    ("تنبيه أسعار قديمة", "stale price alert"),
+    ("من أكبر محركات التكلفة", "top cost drivers"),
+    ("مقربا لأقرب 5 جنيهات لأعلى", "rounded suggested price"),
+    ("تجاوز 5%، يحتاج مراجعة", "portion audit flag"),
+    ("currentCost", "current cost logic"), ("stalePrices", "stale logic"),
+    ("usageExplosion", "explosion logic"), ("priceSolver", "solver logic"),
+    ("portionAuditSummary", "audit logic"), ("prepCalc", "prep logic"),
 ]:
     check(f"feature: {label}", token in html)
 check("wipe double confirm typing word", 'typed!=="مسح"' in html and "confirm(" in html)
@@ -114,7 +131,25 @@ check("seed counts 17/9/41/2/3/8/3/3", (len(seed["ingredients"]), len(seed["reci
       len(seed["lines"]), len(seed["combos"]), len(seed["channels"]),
       len(seed["snapshots"]), len(seed["wasteLog"]), len(seed["yieldTests"]))
       == (17, 9, 41, 2, 3, 8, 3, 3))
-check("seed mode sample v3", seed["mode"] == "sample" and seed["version"] == 3)
+check("seed v4 additions 19 prices/4 audits/8 prep/settings",
+      (len(seed["priceHistory"]), len(seed["portionAudits"]),
+       len(seed["prepForecast"]), seed["settings"])
+      == (19, 4, 8, {"staleDays": 30, "targetFoodPct": 30}))
+check("seed mode sample v4", seed["mode"] == "sample" and seed["version"] == 4)
+latest_price = {}
+for x in seed["priceHistory"]:
+    if x["ingredientId"] not in latest_price or x["date"] >= latest_price[x["ingredientId"]]["date"]:
+        latest_price[x["ingredientId"]] = x
+check("seed latest price equals base cost for every ingredient (totals unchanged)",
+      all(latest_price[i["id"]]["cost"] == i["cost"] for i in seed["ingredients"]))
+check("seed stale demo tomato+lettuce November prices",
+      latest_price["I08"]["date"] == "2026-11-15"
+      and latest_price["I16"]["date"] == "2026-11-20")
+check("seed audits 2 of 4 beyond 5%",
+      sum(1 for a in seed["portionAudits"]
+          if abs(a["actualQty"] - a["cardQty"]) / a["cardQty"] > 0.05) == 2)
+check("seed prep forecast 315 covers",
+      sum(f["covers"] for f in seed["prepForecast"]) == 315)
 check("seed period", seed["period"] == {"label": "فترة SAMPLE أربعة أسابيع",
       "opening": 28500, "purchases": 148000, "closing": 33550.11, "revenue": 373875})
 ing = {i["id"]: i for i in seed["ingredients"]}
@@ -204,12 +239,17 @@ check("csv extended header keeps old columns first",
       "ingredient_id", "qty", "waste_pct"])
 check("csv row counts", Counter(r["type"] for r in rows) ==
       {"ingredient": 17, "recipe": 9, "line": 41, "combo": 2, "combo_line": 5,
-       "channel": 3, "snapshot": 8, "period": 1, "waste": 3, "yield": 3},
+       "channel": 3, "snapshot": 8, "period": 1, "waste": 3, "yield": 3,
+       "price_history": 19, "portion_audit": 4, "prep": 8, "settings": 1},
       str(Counter(r["type"] for r in rows)))
-check("csv new columns appended", list(rows[0].keys())[-14:] ==
+check("csv v3 columns keep order, v4 columns appended at end",
+      list(rows[0].keys())[23:37] ==
       ["period_label", "opening_stock", "purchases", "closing_stock", "period_revenue",
        "waste_date", "waste_reason", "waste_value", "owner", "note",
-       "yield_date", "ap_qty", "ep_qty", "tester"])
+       "yield_date", "ap_qty", "ep_qty", "tester"]
+      and list(rows[0].keys())[-10:] ==
+      ["price_date", "supplier", "audit_date", "card_qty", "actual_qty", "auditor",
+       "audit_action", "forecast_covers", "stale_days", "target_food_pct"])
 csv_rec = {r["id"]: r for r in rows if r["type"] == "recipe"}
 check("csv matches seed prices/sold/packaging", all(
     float(csv_rec[r["id"]]["selling_price"]) == r["price"]
@@ -239,7 +279,7 @@ const approx=(a,b,t=0.01)=>Math.abs(a-b)<t;
 
 // empty start + wipe logic
 const empty=L.emptyState();
-ok("empty state", empty.mode==="empty" && empty.version===3 && !empty.ingredients.length
+ok("empty state", empty.mode==="empty" && empty.version===4 && !empty.ingredients.length
   && !empty.recipes.length && empty.period.opening===0 && empty.period.revenue===0
   && empty.wasteLog.length===0 && empty.yieldTests.length===0);
 ok("empty menu zero", L.menuDishes(empty).ds.length===0);
@@ -249,7 +289,7 @@ const v1={ingredients:[{id:"I01",name:"دجاج",category:"لحوم",unit:"كج�
   recipes:[{id:"R01",name:"طبق",category:"رئيسي",price:200,sold:10,portions:1}],
   lines:[{id:"L01",recipeId:"R01",ingredientId:"I01",qty:0.2,waste:10}]};
 const mig=L.migrateState(JSON.parse(JSON.stringify(v1)));
-ok("v1 migrate mode/data", mig.mode==="migrated" && mig.version===3 && mig.recipes[0].packaging===0
+ok("v1 migrate mode/data", mig.mode==="migrated" && mig.version===4 && mig.recipes[0].packaging===0
   && mig.period.opening===0 && Array.isArray(mig.wasteLog) && Array.isArray(mig.yieldTests)
   && mig.lines[0].refId==="I01" && mig.lines[0].refType==="ingredient" && Array.isArray(mig.combos));
 ok("v1 migrate cost preserved", approx(L.menuDishes(mig).ds[0].cost, 0.2/0.9*185, 0.001));
@@ -258,10 +298,10 @@ ok("migrate rejects foreign shape", L.migrateState({foo:1})===null);
 const v2state=JSON.parse(JSON.stringify(mig)); v2state.version=2;
 delete v2state.period; delete v2state.wasteLog; delete v2state.yieldTests;
 const mig2=L.migrateState(JSON.parse(JSON.stringify(v2state)));
-ok("v2 migrate to v3 defaults", mig2.version===3 && mig2.period.revenue===0
+ok("v2 migrate to v4 defaults", mig2.version===4 && mig2.period.revenue===0
   && mig2.wasteLog.length===0 && mig2.yieldTests.length===0);
 const restoredV2=L.restoreBackup({app:"restaurant-recipe-menu-costing",version:2,state:v2state});
-ok("backup v2 accepted", restoredV2.version===3 && restoredV2.recipes.length===1);
+ok("backup v2 accepted", restoredV2.version===4 && restoredV2.recipes.length===1);
 
 // Kasavana-Smith per category thresholds
 const ks=L.emptyState(); ks.mode="real";
@@ -420,9 +460,9 @@ ok("csv round-trip new types", rt3.accepted.period===1&&rt3.accepted.wasteLog===
 
 // CSV round-trip + backup round-trip
 const rt=L.importPreview(L.parseCSV(L.toCSV(pAr.state)));
-ok("csv round-trip totals", rt.accepted.total===pAr.accepted.total && !rt.rejected.length);
+ok("csv round-trip totals", rt.accepted.total===pAr.accepted.total+1 && rt.accepted.settings===1 && !rt.rejected.length);
 const backup=L.makeBackup(pAr.state);
-ok("backup version 3", backup.version===3);
+ok("backup version 4", backup.version===4);
 const restored=L.restoreBackup(JSON.parse(JSON.stringify(backup)));
 ok("backup round-trip", restored.ingredients.length===1 && restored.combos.length===1
   && approx(L.menuDishes(restored).ds[0].cost,100));
@@ -452,7 +492,7 @@ const sheetNames=L.exportSheets(pAr3.state).map(x=>x.name);
 ok("export sheets period/waste/yield", sheetNames[0]==="بيانات للاستيراد"&&sheetNames.includes("التكلفة المتوقعة والفعلية")
   &&sheetNames.includes("سجل الهالك")&&sheetNames.includes("اختبارات نسبة الاستفادة"),
   sheetNames.join(" / "));
-ok("export version label", L.buildExcelXml(L.exportSheets(pAr3.state)).includes("الإصدار 3"));
+ok("export version label", L.buildExcelXml(L.exportSheets(pAr3.state)).includes("الإصدار 4"));
 
 // dates DD/MM/YYYY + import formats + own export round trip with totals
 ok("fmtDateDMY", L.fmtDateDMY("2026-12-20")==="20/12/2026");
@@ -497,6 +537,158 @@ ok("own Excel unified sheet re-import totals preserved", !xlSeed.rejected.length
   && approx(afterXl.actual,before.actual,0.01)
   && xlSeed.state.snapshots.length===8 && xlSeed.state.wasteLog.length===3
   && xlSeed.state.yieldTests.length===3, JSON.stringify(xlSeed.rejected));
+
+// ---- v4: price history drives current cost, stale alerts ----
+const ph=L.emptyState(); ph.mode="real";
+ph.ingredients.push({id:"I01",name:"دجاج",category:"",unit:"كجم",cost:100},
+  {id:"I02",name:"ارز",category:"",unit:"كجم",cost:50});
+ph.recipes.push({id:"R01",name:"طبق",category:"رئيسي",kind:"dish",price:300,sold:10,portions:1,packaging:10});
+ph.lines.push({id:"L01",recipeId:"R01",refType:"ingredient",refId:"I01",qty:1,waste:0});
+ok("no price record uses base cost", L.currentCost(ph,ph.ingredients[0])===100
+  && approx(L.menuDishes(ph).ds[0].cost,100));
+ph.priceHistory.push({id:"PH01",date:"2026-12-01",ingredientId:"I01",cost:120,supplier:"مورد"});
+ok("latest price record is current cost", L.currentCost(ph,ph.ingredients[0])===120
+  && approx(L.menuDishes(ph).ds[0].cost,120));
+ph.priceHistory.push({id:"PH02",date:"2026-11-01",ingredientId:"I01",cost:999,supplier:"قديم"});
+ok("older record does not override latest", L.currentCost(ph,ph.ingredients[0])===120);
+const stale=L.stalePrices(ph,"2026-12-30");
+ok("stale list: no-record ingredient only at 29 days",
+  stale.length===1&&stale[0].ingredient.id==="I02"&&stale[0].noRecord===true,
+  JSON.stringify(stale.map(x=>x.ingredient.id)));
+ok("stale list respects configurable limit",
+  L.stalePrices(ph,"2026-12-30",10).length===2
+  && L.stalePrices(ph,"2027-02-15").some(x=>x.ingredient.id==="I01"&&x.ageDays===76));
+const v3state=JSON.parse(JSON.stringify(ph)); v3state.version=3;
+delete v3state.priceHistory; delete v3state.portionAudits;
+delete v3state.prepForecast; delete v3state.settings;
+const mig3=L.migrateState(JSON.parse(JSON.stringify(v3state)));
+ok("v3 migrate to v4 defaults, base cost preserved", mig3.version===4
+  && mig3.priceHistory.length===0 && mig3.settings.staleDays===30
+  && mig3.settings.targetFoodPct===30 && approx(L.menuDishes(mig3).ds[0].cost,100));
+ok("backup v3 accepted", L.restoreBackup(
+  {app:"restaurant-recipe-menu-costing",version:3,state:v3state}).version===4);
+ok("backup v1 accepted", L.restoreBackup(
+  {app:"restaurant-recipe-menu-costing",version:1,state:v1}).version===4);
+const badPh=JSON.parse(JSON.stringify(ph));
+badPh.priceHistory.push({id:"PH09",date:"2026-13-01",ingredientId:"ZZZ",cost:-1,supplier:""});
+badPh.portionAudits.push({id:"PA09",date:"2026-12-27",recipeId:"ZZZ",ingredientId:"I01",
+  cardQty:0,actualQty:10,auditor:"",action:""});
+badPh.prepForecast.push({recipeId:"ZZZ",covers:-1});
+badPh.settings={staleDays:0,targetFoodPct:100};
+const phErrs=L.validateState(badPh).join(" ");
+ok("validate price/audit/prep/settings", phErrs.includes("سجل سعر المكون")
+  &&phErrs.includes("تدقيق الحصة")&&phErrs.includes("توقع التحضير")
+  &&phErrs.includes("الاعدادات"), phErrs);
+
+// ---- v4: usage explosion incl. recursive sub-recipe ----
+const ux=L.emptyState(); ux.mode="real";
+ux.ingredients.push({id:"I01",name:"صوص",category:"",unit:"لتر",cost:100},
+  {id:"I02",name:"دجاج",category:"",unit:"كجم",cost:200});
+ux.recipes.push({id:"R09",name:"صوص محضر",category:"تحضيرات",kind:"sub",price:0,sold:0,portions:10,packaging:0},
+  {id:"R08",name:"تحضير داخل تحضير",category:"تحضيرات",kind:"sub",price:0,sold:0,portions:2,packaging:0},
+  {id:"R01",name:"طبق",category:"رئيسي",kind:"dish",price:300,sold:10,portions:1,packaging:0});
+ux.lines.push({id:"L01",recipeId:"R09",refType:"ingredient",refId:"I01",qty:1,waste:0},
+  {id:"L02",recipeId:"R08",refType:"subrecipe",refId:"R09",qty:4,waste:0},
+  {id:"L03",recipeId:"R01",refType:"ingredient",refId:"I02",qty:0.5,waste:0},
+  {id:"L04",recipeId:"R01",refType:"subrecipe",refId:"R08",qty:1,waste:50});
+const usage=L.usageExplosion(ux);
+const uBy={}; usage.rows.forEach(r=>uBy[r.ingredientId]=r);
+// dish: 10 sold; chicken 0.5*10=5kg; sub R08 gross 1/(1-0.5)=2 portions/dish
+// =20 portions =10 batches of R08; each batch 4 portions of R09 =40 portions
+// =4 batches of R09; sauce 1*4=4 litres.
+ok("explosion recursive quantities", approx(uBy.I02.qty,5,1e-9)&&approx(uBy.I01.qty,4,1e-9),
+  JSON.stringify(usage.rows));
+ok("explosion value + zero check vs theoretical",
+  approx(usage.totalValue,5*200+4*100)&&approx(usage.check,0,1e-9)
+  &&approx(usage.theoretical,1400));
+ok("explosion rank/share/top driver", usage.rows[0].ingredientId==="I02"
+  &&usage.rows[0].topDriver===true&&approx(usage.rows[0].sharePct,1000/1400*100)
+  &&approx(usage.rows[1].cumulativePct,100));
+
+// ---- v4: price solver ----
+const solver=L.priceSolver(ph);
+ok("solver needed excl/incl at 30%", approx(solver[0].neededExcl,120/0.3)
+  &&approx(solver[0].neededIncl,130/0.3)&&approx(solver[0].gap,400-300));
+ok("solver suggested rounded up to nearest 5", solver[0].suggested===400
+  &&approx(solver[0].suggestedFood,30)&&approx(solver[0].suggestedFoodIncl,32.5));
+ph.settings.targetFoodPct=25;
+ok("solver configurable target", approx(L.priceSolver(ph)[0].neededExcl,480)
+  &&L.priceSolver(ph)[0].suggested===480);
+ph.settings.targetFoodPct=30;
+
+// ---- v4: portion audits ----
+ph.portionAudits.push(
+  {id:"PA01",date:"2026-12-27",recipeId:"R01",ingredientId:"I01",cardQty:180,actualQty:198,auditor:"شيف",action:"تدريب"},
+  {id:"PA02",date:"2026-12-28",recipeId:"R01",ingredientId:"I01",cardQty:200,actualQty:210,auditor:"شيف",action:""},
+  {id:"PA03",date:"2026-12-28",recipeId:"R01",ingredientId:"I02",cardQty:100,actualQty:90,auditor:"",action:""});
+const auditSum=L.portionAuditSummary(ph);
+ok("audit variance + flag beyond 5% only",
+  approx(auditSum.rows[0].variancePct,10)&&auditSum.rows[0].flagged===true
+  &&approx(auditSum.rows[1].variancePct,5)&&auditSum.rows[1].flagged===false
+  &&auditSum.rows[2].flagged===true);
+ok("audit summary count/rate/avg", auditSum.count===3&&auditSum.flagged===2
+  &&approx(auditSum.flaggedRate,200/3)&&approx(auditSum.avgAbsVariance,25/3));
+
+// ---- v4: prep sheet ----
+ph.prepForecast.push({recipeId:"R01",covers:25});
+const prep=L.prepCalc(ph);
+ok("prep forecast explosion", prep.totalCovers===25&&prep.rows.length===1
+  &&approx(prep.rows[0].qty,25)&&approx(prep.totalValue,25*120));
+ph.prepForecast=[];
+ok("prep scale factor fallback", approx(L.prepCalc(ph,0.5).totalCovers,5)
+  &&approx(L.prepCalc(ph,0.5).rows[0].qty,5));
+
+// ---- v4: import new types EN + AR headers, orphan rejection ----
+const v4Rows=[L.CSV_HEAD,
+ mkRow({type:"ingredient",id:"I01",name:"دجاج",unit:"كجم",cost_per_unit:100}),
+ mkRow({type:"recipe",id:"R01",name:"طبق",selling_price:300,units_sold:10,portions:1,kind:"dish"}),
+ mkRow({type:"line",id:"L01",recipe_id:"R01",ingredient_id:"I01",qty:1,waste_pct:0,ref_type:"ingredient"}),
+ mkRow({type:"price_history",id:"PH01",ingredient_id:"I01",cost_per_unit:120,price_date:"28/12/2026",supplier:"مورد"}),
+ mkRow({type:"price_history",id:"PH02",ingredient_id:"IXX",cost_per_unit:10,price_date:"28/12/2026"}),
+ mkRow({type:"portion_audit",id:"PA01",recipe_id:"R01",ingredient_id:"I01",audit_date:"27/12/2026",card_qty:180,actual_qty:198,auditor:"شيف",audit_action:"تدريب"}),
+ mkRow({type:"prep",id:"PR01",recipe_id:"R01",forecast_covers:25}),
+ mkRow({type:"settings",id:"SET01",stale_days:45,target_food_pct:28})];
+const pV4=L.importPreview(v4Rows);
+ok("import v4 types accepted", pV4.accepted.priceHistory===1
+  &&pV4.accepted.portionAudits===1&&pV4.accepted.prepForecast===1
+  &&pV4.accepted.settings===1, JSON.stringify(pV4.accepted));
+ok("import v4 orphan price rejected row 6",
+  pV4.rejected.length===1&&pV4.rejected[0].row===6, JSON.stringify(pV4.rejected));
+ok("import v4 current cost + settings applied",
+  approx(L.menuDishes(pV4.state).ds[0].cost,120)
+  &&pV4.state.settings.staleDays===45&&pV4.state.settings.targetFoodPct===28);
+const rtV4=L.importPreview(L.parseCSV(L.toCSV(pV4.state)));
+ok("csv round-trip v4 types", !rtV4.rejected.length
+  &&rtV4.accepted.priceHistory===1&&rtV4.accepted.portionAudits===1
+  &&rtV4.accepted.prepForecast===1&&rtV4.accepted.settings===1
+  &&approx(L.menuDishes(rtV4.state).ds[0].cost,120), JSON.stringify(rtV4.rejected));
+const arV4=L.importPreview([["النوع","الكود","الاسم","كود المكون","تكلفة الوحدة","تاريخ السعر","المورد"],
+  ["سجل سعر","PH01","","I01","130","28/12/2026","مورد"],
+  ["مكون","I01","دجاج","","100","",""]]);
+ok("import AR price history headers", arV4.accepted.priceHistory===1
+  &&arV4.state.priceHistory[0].cost===130, JSON.stringify(arV4.rejected));
+const sheetNamesV4=L.exportSheets(seedState).map(x=>x.name);
+ok("export sheets v4 additions", sheetNamesV4.includes("سجل أسعار المكونات")
+  &&sheetNamesV4.includes("استهلاك المكونات المتوقع")
+  &&sheetNamesV4.includes("سعر البيع المستهدف")
+  &&sheetNamesV4.includes("تدقيق الحصص")&&sheetNamesV4.includes("ورقة التحضير")
+  &&sheetNamesV4.length===16, sheetNamesV4.join(" / "));
+ok("seed explosion zero check + top driver chicken",
+  approx(L.usageExplosion(seedState).check,0,1e-6)
+  &&L.usageExplosion(seedState).rows[0].ingredientId==="I01"
+  &&approx(L.usageExplosion(seedState).rows[0].value,45123.91,0.01));
+ok("seed stale at 30/12/2026 tomato+lettuce",
+  JSON.stringify(L.stalePrices(seedState,"2026-12-30").map(x=>x.ingredient.id).sort())
+  ===JSON.stringify(["I08","I16"]));
+ok("seed solver burger suggested 310",
+  L.priceSolver(seedState).find(s=>s.id==="R01").suggested===310
+  &&approx(L.priceSolver(seedState).find(s=>s.id==="R01").neededExcl,309.28,0.01));
+ok("seed prep 315 covers value 17867.89",
+  approx(L.prepCalc(seedState).totalCovers,315)
+  &&approx(L.prepCalc(seedState).totalValue,17867.89,0.01));
+ok("own CSV re-import v4 counts preserved",
+  rtSeed.accepted.priceHistory===19&&rtSeed.accepted.portionAudits===4
+  &&rtSeed.accepted.prepForecast===8&&rtSeed.accepted.settings===1);
 console.log("NODE_COUNT "+count+" NODE_FAILS "+fails);
 process.exit(fails?1:0);
 """
@@ -526,10 +718,11 @@ wb = load_workbook(BASE / "restaurant-recipe-menu-costing.xlsx")
 expected = ["الرئيسية", "المكونات", "الوصفات", "بنود الوصفة", "وصفات فرعية",
             "تصنيف أطباق القائمة", "سيناريوهات الأسعار", "الوجبات المجمعة وطرق البيع",
             "سجلات الهامش المؤرخة", "التكلفة المتوقعة والفعلية", "سجل الهالك",
-            "اختبارات نسبة الاستفادة", "فحوص التوازن", "الدليل"]
-check("14 sheets home first guide last", wb.sheetnames == expected, str(wb.sheetnames))
-check("home nav links", wb["الرئيسية"]["A34"].hyperlink is not None
-      and "المكونات" in str(wb["الرئيسية"]["A35"].value))
+            "اختبارات نسبة الاستفادة", "سجل أسعار المكونات", "استهلاك المكونات المتوقع",
+            "سعر البيع المستهدف", "تدقيق الحصص", "ورقة التحضير", "فحوص التوازن", "الدليل"]
+check("19 sheets home first guide last", wb.sheetnames == expected, str(wb.sheetnames))
+check("home nav links", wb["الرئيسية"]["A36"].hyperlink is not None
+      and "المكونات" in str(wb["الرئيسية"]["A37"].value))
 check("all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in expected))
 check("all sheets A4 fit", all(str(wb[s].page_setup.paperSize) == str(wb[s].PAPERSIZE_A4)
                                and wb[s].page_setup.fitToWidth == 1 for s in expected))
@@ -544,9 +737,9 @@ for ws in wb.worksheets:
                 yellows += 1
             if fg.endswith("DDEBF7"):
                 blues += 1
-check("live formulas > 500", formulas > 500, str(formulas))
-check("yellow inputs present", yellows > 200, str(yellows))
-check("blue formulas present", blues > 500, str(blues))
+check("live formulas > 900", formulas > 900, str(formulas))
+check("yellow inputs present", yellows > 300, str(yellows))
+check("blue formulas present", blues > 900, str(blues))
 rec = wb["الوصفات"]
 check("recipe dish-cost formula", "SUMIFS" in str(rec["G5"].value))
 check("classification per-category formula", "MEDIAN" not in str(rec["O5"].value)
@@ -596,8 +789,28 @@ snp = wb["سجلات الهامش المؤرخة"]
 check("snapshot seed + current lookup", snp["B5"].value == "R01"
       and "INDEX" in str(snp["H5"].value))
 chk = wb["فحوص التوازن"]
-check("checks sheet 14 formulas", all(isinstance(chk.cell(row=r, column=2).value, str)
-      and chk.cell(row=r, column=2).value.startswith("=") for r in range(5, 19)))
+check("checks sheet 19 formulas", all(isinstance(chk.cell(row=r, column=2).value, str)
+      and chk.cell(row=r, column=2).value.startswith("=") for r in range(5, 24)))
+prh = wb["سجل أسعار المكونات"]
+check("price history sheet seed + stale input", prh["A5"].value == "PH01"
+      and prh["B3"].value == 30 and "SUMPRODUCT" in str(prh["H5"].value)
+      and prh["C5"].number_format == "dd/mm/yyyy")
+check("ingredient current cost + latest date formulas",
+      "LOOKUP" in str(wb["المكونات"]["G5"].value)
+      and "SUMPRODUCT" in str(wb["المكونات"]["H5"].value)
+      and wb["المكونات"]["H5"].number_format == "dd/mm/yyyy")
+usg = wb["استهلاك المكونات المتوقع"]
+check("usage sheet explosion formula + check", "SUMPRODUCT" in str(usg["D5"].value)
+      and usg["F39"].value is not None and "RANK" in str(usg["H5"].value))
+slv = wb["سعر البيع المستهدف"]
+check("solver sheet target + ceiling formula", slv["B3"].value == 0.30
+      and "/$B$3" in str(slv["G5"].value) and "CEILING" in str(slv["J5"].value))
+aud = wb["تدقيق الحصص"]
+check("audit sheet seed + variance formula", aud["A5"].value == "PA01"
+      and "($H5-$G5)/$G5" in str(aud["I5"].value) and "0.05" in str(aud["J5"].value))
+prp = wb["ورقة التحضير"]
+check("prep sheet forecast seed + explosion formula", prp["D5"].value == 60
+      and "SUMPRODUCT" in str(prp["D28"].value))
 check("dashboard chart", len(wb["الرئيسية"]._charts) >= 1)
 check("workbook recipe seed parity", rec["B5"].value == seed["recipes"][0]["name"]
       and rec["D5"].value == seed["recipes"][0]["price"])
@@ -618,9 +831,9 @@ if soffice:
         if out.is_file():
             wb2 = load_workbook(out, data_only=True)
             chk2 = wb2["فحوص التوازن"]
-            vals = [chk2.cell(row=r, column=2).value for r in range(5, 19)]
-            check("recalc all 14 zero-difference checks = 0",
-                  len(vals) == 14 and all(isinstance(v, (int, float)) and abs(v) < 0.005
+            vals = [chk2.cell(row=r, column=2).value for r in range(5, 24)]
+            check("recalc all 19 zero-difference checks = 0",
+                  len(vals) == 19 and all(isinstance(v, (int, float)) and abs(v) < 0.005
                                          for v in vals), str(vals))
             dash = wb2["الرئيسية"]
             labels = {}
@@ -676,6 +889,34 @@ if soffice:
                   abs(yld2["H5"].value - 0.82) < 1e-9
                   and abs(yld2["I5"].value - 0.18) < 1e-9
                   and abs(yld2["K5"].value - 225.61) < 0.01)
+            ing2 = wb2["المكونات"]
+            check("recalc current cost from latest price + stale flags",
+                  abs(ing2["G5"].value - 185) < 0.001
+                  and ing2["I12"].value == "سعر قديم" and ing2["I20"].value == "سعر قديم",
+                  f"{ing2['G5'].value} / {ing2['I12'].value} / {ing2['I20'].value}")
+            usg2 = wb2["استهلاك المكونات المتوقع"]
+            check("recalc usage total 127994.89 zero check, chicken top",
+                  abs(usg2["F38"].value - 127994.89) < 0.01
+                  and abs(usg2["F39"].value) < 0.005
+                  and abs(usg2["D5"].value - 243.91) < 0.01 and usg2["H5"].value == 1,
+                  f"{usg2['F38'].value} / {usg2['D5'].value}")
+            slv2 = wb2["سعر البيع المستهدف"]
+            check("recalc solver burger needed 309.28 suggested 310",
+                  abs(slv2["G5"].value - 309.28) < 0.01
+                  and abs(slv2["H5"].value - 349.28) < 0.01
+                  and slv2["J5"].value == 310 and abs(slv2["K5"].value - 0.2993) < 0.0001,
+                  f"{slv2['G5'].value} / {slv2['J5'].value}")
+            aud2 = wb2["تدقيق الحصص"]
+            check("recalc audit variance 10% flagged, summary 4/2/50%",
+                  abs(aud2["I5"].value - 0.10) < 1e-9 and "يحتاج مراجعة" in str(aud2["J5"].value)
+                  and aud2["B30"].value == 4 and aud2["B31"].value == 2
+                  and abs(aud2["B32"].value - 0.5) < 1e-9)
+            prp2 = wb2["ورقة التحضير"]
+            check("recalc prep 315 covers value 17867.89",
+                  abs(prp2["E62"].value - 315) < 0.001
+                  and abs(prp2["F61"].value - 17867.89) < 0.01
+                  and abs(prp2["D28"].value - 33.21) < 0.01,
+                  f"{prp2['F61'].value} / {prp2['D28'].value}")
             check("recalc snapshot R01 delta +4.64",
                   abs(snp2["I5"].value - 4.64) < 0.01 and abs(snp2["K5"].value + 4.64) < 0.01,
                   f"{snp2['I5'].value} / {snp2['K5'].value}")
